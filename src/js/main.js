@@ -637,8 +637,8 @@ function setLanguage(lang) {
   elements.forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (translations[lang] && translations[lang][key]) {
-      // Use innerHTML for elements that may contain HTML (like links)
-      if (key === 'about.paragraph2') {
+      // These About translations include links.
+      if (key === 'about.paragraph2' || key === 'about.contact') {
         el.innerHTML = translations[lang][key];
       } else {
         el.textContent = translations[lang][key];
