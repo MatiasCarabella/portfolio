@@ -693,9 +693,18 @@ img[alt="GitHub"] {
   filter: brightness(0) saturate(100%);
 }
 
-/* Dark mode: GitHub should be white */
-[data-theme="dark"] img[alt="GitHub"] {
+/* Keep monochrome icons visible in dark mode. */
+[data-theme="dark"] img[alt="GitHub"],
+[data-theme="dark"] .tech-icon-monochrome {
   filter: brightness(0) saturate(100%) invert(1);
+}
+
+.tech-icon.aws-icon {
+  background-color: transparent;
+}
+
+[data-theme="dark"] .aws-lettering {
+  fill: #ffffff;
 }
 
 /* ElasticSearch icon - make grey color white in dark mode */
