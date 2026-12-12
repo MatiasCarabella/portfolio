@@ -18,6 +18,7 @@
   
   <script src="/theme-loader.js"></script>
   <link rel="stylesheet" href="/src/css/style.css">
+  <link rel="stylesheet" href="/src/css/previews.css">
 </head>
 
 <body>
@@ -107,6 +108,7 @@
     </div>
 
     <header class="hero">
+      <canvas id="artwork" aria-hidden="true"></canvas>
       <div class="hero-content">
         <h1 class="hero-title">Matías Carabella</h1>
         <p class="hero-subtitle" data-i18n="hero.subtitle">Software Engineer</p>
@@ -503,6 +505,12 @@
       document.getElementById('app').style.opacity = '1';
     }
   </script>
+  <nav class="previews" aria-label="Design previews">
+    <a href="?design=signal">Signal</a>
+    <a href="?design=folio">Folio</a>
+    <a href="?design=prism">Prism</a>
+    <a href="?design=original">Original</a>
+  </nav>
   <script type="module" src="/src/js/main.js"></script>
 </body>
 

@@ -1,5 +1,6 @@
 import { ParticleSystem } from './particles.js';
 import { translations } from './translations.js';
+import { initPreview } from './previews.js';
 
 // Constants
 const CONFIG = {
@@ -14,7 +15,7 @@ const CONFIG = {
 // Initialize Particles
 document.addEventListener('DOMContentLoaded', () => {
   try {
-    new ParticleSystem('particles-canvas');
+    if (!initPreview()) new ParticleSystem('particles-canvas');
   } catch (error) {
     console.error('Failed to initialize particles:', error);
   }
@@ -48,7 +49,7 @@ function initTheme() {
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
     
     document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
+    if (!document.documentElement.dataset.design) localStorage.setItem('theme', newTheme);
   });
 }
 
