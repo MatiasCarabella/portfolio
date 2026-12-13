@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 180" preserveAspectRatio="none">
+  <g fill="none" stroke="#333" stroke-width=".7">
+    <path vector-effect="non-scaling-stroke" d="M0 54H1200M0 60H1200M0 68H1200M0 80H1200M0 98H1200M0 125H1200M0 166H1200"/>
+    <path id="rays" vector-effect="non-scaling-stroke" d="M600 -50V180M600 -50 710 180M600 -50 820 180M600 -50 930 180M600 -50 1040 180M600 -50 1150 180M600 -50 1260 180M600 -50 1370 180M600 -50 1480 180M600 -50 1590 180M600 -50 1700 180M600 -50 1810 180M600 -50 1920 180"/>
+    <use href="#rays" transform="translate(1200 0) scale(-1 1)"/>
+  </g>
+</svg>

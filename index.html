@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-design="flux">
 
 <head>
   <meta charset="UTF-8" />
@@ -18,13 +18,12 @@
   
   <script src="/theme-loader.js"></script>
   <link rel="stylesheet" href="/src/css/style.css">
-  <link rel="stylesheet" href="/src/css/previews.css">
+  <link rel="stylesheet" href="/src/css/designs.css">
 </head>
 
 <body>
   <div id="app">
     <div id="bg-layer"></div>
-    <canvas id="particles-canvas"></canvas>
     <nav class="navbar">
       <div class="nav-left">
         <a href="#" class="logo">MC</a>
@@ -37,8 +36,39 @@
         </ul>
       </div>
       <div class="nav-right">
-        <button id="lang-toggle" aria-label="Toggle Language">EN</button>
-        <button id="theme-toggle" aria-label="Toggle Dark Mode">
+        <div class="nav-picker">
+          <button class="picker-trigger design-trigger" aria-controls="design-picker" aria-expanded="false"
+            data-i18n-label="nav.design" aria-label="Design">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 2a10 10 0 1 0 0 20c1.8 0 2.5-1.8 1.6-3.1-1.2-1.8-.1-3.9 2.1-3.9H18c2.5 0 4-2 4-4.5C22 5.9 17.4 2 12 2Z"/>
+              <g stroke="none" fill="currentColor">
+                <circle cx="6.5" cy="12" r="1.35"/><circle cx="9" cy="7.5" r="1.35"/>
+                <circle cx="14" cy="6.8" r="1.35"/><circle cx="17.7" cy="10" r="1.35"/>
+              </g>
+            </svg>
+          </button>
+          <div id="design-picker" class="picker-options" hidden>
+            <button value="flux" aria-label="Flux"><canvas aria-hidden="true"></canvas></button>
+            <button value="solstice" aria-label="Solstice"><canvas aria-hidden="true"></canvas></button>
+            <button value="apex" aria-label="Apex"><canvas aria-hidden="true"></canvas></button>
+            <button value="lethe" aria-label="Lethe"><canvas aria-hidden="true"></canvas></button>
+          </div>
+        </div>
+        <div class="nav-picker">
+          <button id="lang-toggle" class="picker-trigger" aria-controls="language-options" aria-expanded="false" aria-label="Language">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"/>
+              <ellipse cx="12" cy="12" rx="4.3" ry="10"/>
+              <path d="M2 12h20"/>
+            </svg>
+          </button>
+          <div id="language-options" class="picker-options" hidden>
+            <button value="en" lang="en"><img src="/flags/gb.svg" alt="">English</button>
+            <button value="es" lang="es"><img src="/flags/es.svg" alt="">Español</button>
+            <button value="pt" lang="pt-BR"><img src="/flags/br.svg" alt="">Português</button>
+          </div>
+        </div>
+        <button id="theme-toggle" data-i18n-label="nav.theme" aria-label="Toggle Dark Mode">
           <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="5"></circle>
@@ -56,7 +86,7 @@
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
-        <button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-label="Toggle Menu">
+        <button id="mobile-menu-toggle" class="mobile-menu-toggle" data-i18n-label="nav.open" aria-label="Toggle Menu">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -69,7 +99,7 @@
     <!-- Mobile Menu Overlay -->
     <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
     <div class="mobile-menu" id="mobile-menu">
-      <button class="mobile-menu-close" id="mobile-menu-close" aria-label="Close Menu">
+      <button class="mobile-menu-close" id="mobile-menu-close" data-i18n-label="nav.close" aria-label="Close Menu">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -112,9 +142,14 @@
       <div class="hero-content">
         <h1 class="hero-title">Matías Carabella</h1>
         <p class="hero-subtitle" data-i18n="hero.subtitle">Software Engineer</p>
-        <p class="hero-description" data-i18n="hero.description">Building robust, scalable systems and exploring modern
-          technologies.</p>
-        <a href="#about" class="cta-button" data-i18n="hero.cta">View Experience</a>
+        <p class="hero-description">
+          <span data-i18n="hero.description" class="active">A little curiosity goes a long way.</span>
+          <span data-i18n="hero.behind"></span>
+          <span data-i18n="hero.wonder"></span>
+          <span data-i18n="hero.details"></span>
+          <span data-i18n="hero.progress"></span>
+        </p>
+        <a href="#about" class="cta-button" data-i18n="hero.cta">Learn more</a>
       </div>
     </header>
 
@@ -122,7 +157,7 @@
     <section id="about" class="about-section">
       <h2 class="section-title" data-i18n="about.title">About Me</h2>
       <div class="about-content">
-        <p class="about-greeting" data-i18n="about.greeting">Hello! I’m Matías, a software engineer from Argentina 🇦🇷</p>
+        <p class="about-greeting" data-i18n="about.greeting">Hello! I’m Matías, a <span class="bilingual">bilingual<span role="img" aria-label="Spanish and English"></span></span> software engineer from <span class="country">Argentina</span></p>
         <p data-i18n="about.paragraph1">I specialize in backend development and enjoy keeping up with advances in artificial intelligence and cybersecurity.</p>
         <p data-i18n="about.paragraph2">At <a href="https://investor.mercadolibre.com/" target="_blank" rel="noopener noreferrer">Mercado Libre</a>,
           I work on secure, scalable applications designed to handle millions of concurrent users. I’m also finishing my
@@ -139,12 +174,12 @@
       <div class="experience-timeline">
 
         <!-- Mercado Libre -->
-        <div class="experience-card">
+        <div class="experience-company">
           <div class="company-header">
             <div class="company-info">
               <img src="/assets/company-logos/mercadolibre.png" alt="Mercado Libre Logo" class="company-logo">
               <div class="company-details">
-                <h3 class="company-name">Mercado Libre <a href="https://investor.mercadolibre.com/" target="_blank"
+                <h3 class="company-name">Mercado Libre&nbsp;<a href="https://investor.mercadolibre.com/" target="_blank"
                     rel="noopener noreferrer" class="company-url" aria-label="Visit Mercado Libre website">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"></circle>
@@ -176,12 +211,12 @@
         </div>
 
         <!-- Aivo -->
-        <div class="experience-card">
+        <div class="experience-company">
           <div class="company-header">
             <div class="company-info">
               <img src="/assets/company-logos/aivo.svg" alt="Aivo Logo" class="company-logo">
               <div class="company-details">
-                <h3 class="company-name">Aivo <a href="https://engageware.com/aivo/" target="_blank" rel="noopener noreferrer"
+                <h3 class="company-name">Aivo&nbsp;<a href="https://engageware.com/aivo/" target="_blank" rel="noopener noreferrer"
                     class="company-url" aria-label="Visit Aivo website">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"></circle>
@@ -222,12 +257,12 @@
         </div>
 
         <!-- Cloud Solutions -->
-        <div class="experience-card">
+        <div class="experience-company">
           <div class="company-header">
             <div class="company-info">
               <img src="/assets/company-logos/cloudsolutionslatam.png" alt="Cloud Solutions Logo" class="company-logo">
               <div class="company-details">
-                <h3 class="company-name">Cloud Solutions LATAM<a href="https://www.cloudsolutionslatam.com" target="_blank"
+                <h3 class="company-name">Cloud Solutions LATAM&nbsp;<a href="https://www.cloudsolutionslatam.com" target="_blank"
                     rel="noopener noreferrer" class="company-url" aria-label="Visit Cloud Solutions website">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="10"></circle>
@@ -433,10 +468,12 @@
       <div class="projects-filters">
         <!-- Filters will be dynamically generated based on available projects -->
       </div>
-      <div id="projects-grid" class="projects-grid">
-        <!-- Projects will be injected here -->
-        <div class="loading-spinner" data-i18n="projects.loading">Loading projects...</div>
+      <div class="projects-window">
+        <div id="projects-grid" class="projects-grid">
+          <div class="loading-spinner" data-i18n="projects.loading">Loading projects...</div>
+        </div>
       </div>
+      <button id="projects-toggle" aria-controls="projects-grid" aria-expanded="false" data-i18n="projects.more" hidden>Show more</button>
       <div class="carousel-container">
         <div class="carousel-track" id="carousel-track">
           <!-- Carousel items will be injected here -->
@@ -447,8 +484,7 @@
 
     <!-- CV Download Section -->
     <section id="cv" class="cv-section">
-      <h2 class="section-title" data-i18n="cv.title">CV</h2>
-      <p class="cv-description" data-i18n="cv.description">Get a PDF copy of my resume</p>
+      <h2 class="section-title" data-i18n="cv.title">Curriculum Vitae</h2>
       <a id="cv-download" href="/assets/cvs/CV - Matías Carabella - EN.pdf" target="_blank" rel="noopener noreferrer"
         class="cv-button">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -456,11 +492,16 @@
           <polyline points="15 3 21 3 21 9"></polyline>
           <line x1="10" y1="14" x2="21" y2="3"></line>
         </svg>
-        <span data-i18n="cv.button">View CV</span>
+        <span data-i18n="cv.button">View PDF in English</span>
       </a>
     </section>
 
     <footer class="footer">
+      <a class="back-to-top" href="#" aria-label="Back to top" data-i18n-label="footer.top">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20V4m-7 7 7-7 7 7"/>
+        </svg>
+      </a>
       <p>&copy; <span id="year"></span> Matías Carabella. <span data-i18n="footer.rights">All rights reserved.</span>
       </p>
       <div class="social-links">
@@ -505,12 +546,6 @@
       document.getElementById('app').style.opacity = '1';
     }
   </script>
-  <nav class="previews" aria-label="Design previews">
-    <a href="?design=signal">Signal</a>
-    <a href="?design=folio">Folio</a>
-    <a href="?design=prism">Prism</a>
-    <a href="?design=original">Original</a>
-  </nav>
   <script type="module" src="/src/js/main.js"></script>
 </body>
 

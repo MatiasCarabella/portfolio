@@ -1,10 +1,11 @@
-import { ParticleSystem } from './particles.js';
 import { translations } from './translations.js';
-import { initPreview } from './previews.js';
+import { crossfade, initDesign } from './designs.js';
 
 // Constants
 const CONFIG = {
   GITHUB_USERNAME: 'MatiasCarabella',
+  // Repository names in display order. Remaining projects keep GitHub's update order.
+  FEATURED_PROJECTS: ['self-driving-ai', 'NASCAR-website', 'dealership-ai-chat'],
   CAROUSEL_GAP: 16,
   CAROUSEL_PADDING: 16,
   SWIPE_THRESHOLD: 20,
@@ -12,13 +13,8 @@ const CONFIG = {
   SWIPE_MIN_DISTANCE: 50
 };
 
-// Initialize Particles
 document.addEventListener('DOMContentLoaded', () => {
-  try {
-    if (!initPreview()) new ParticleSystem('particles-canvas');
-  } catch (error) {
-    console.error('Failed to initialize particles:', error);
-  }
+  initDesign();
 
   // Set current year in footer
   const yearElement = document.getElementById('year');
@@ -29,6 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize all features
   initTheme();
   initLanguage();
+  initNavPickers();
+  initHeroRotation();
   initActiveNavigation();
   initHeroCTA();
   initMobileMenu();
@@ -48,8 +46,8 @@ function initTheme() {
     const currentTheme = document.documentElement.getAttribute('data-theme');
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
     
-    document.documentElement.setAttribute('data-theme', newTheme);
-    if (!document.documentElement.dataset.design) localStorage.setItem('theme', newTheme);
+    crossfade(() => document.documentElement.setAttribute('data-theme', newTheme));
+    if (!document.documentElement.dataset.preview) localStorage.setItem('theme', newTheme);
   });
 }
 
@@ -58,7 +56,7 @@ async function fetchProjects() {
   const projectsGrid = document.getElementById('projects-grid');
   if (!projectsGrid) return;
   
-  const apiUrl = `https://api.github.com/users/${CONFIG.GITHUB_USERNAME}/repos?sort=updated&per_page=100`;
+  const apiUrl = `https://api.github.com/users/${CONFIG.GITHUB_USERNAME}/repos?sort=updated&direction=desc&per_page=100`;
 
   try {
     const response = await fetch(apiUrl);
@@ -66,11 +64,13 @@ async function fetchProjects() {
 
     const data = await response.json();
 
-    // Filter out forks and show all non-forks
     const projects = data.filter(repo => !repo.fork);
+    const featured = new Map(CONFIG.FEATURED_PROJECTS.map((name, index) => [name, index]));
+    const rank = repo => featured.get(repo.name) ?? featured.size;
+    projects.sort((a, b) => rank(a) - rank(b));
 
     if (projects.length === 0) {
-      renderPlaceholders(projectsGrid);
+      renderProjectFallback(projectsGrid);
       return;
     }
 
@@ -78,13 +78,14 @@ async function fetchProjects() {
     
     // Generate dynamic filters based on available languages
     generateFilters(projects);
+    initProjectPreview(projectsGrid);
     
     // Initialize carousel for mobile
     initCarousel(projects);
 
   } catch (error) {
     console.error('Error fetching repos:', error);
-    renderPlaceholders(projectsGrid);
+    renderProjectFallback(projectsGrid);
   }
 }
 
@@ -112,9 +113,9 @@ function generateFilters(projects) {
 
   // Generate filter buttons HTML
   const filtersHTML = [
-    `<button class="filter-btn active" data-filter="all" data-i18n="projects.filter.all" aria-label="Show all projects">${allText}</button>`,
+    `<button class="filter-btn active" data-filter="all" data-i18n="projects.filter.all">${allText}</button>`,
     ...sortedLanguages.map(lang => 
-      `<button class="filter-btn" data-filter="${lang}" aria-label="Filter by ${lang}">${lang}</button>`
+      `<button class="filter-btn" data-filter="${lang}">${lang}</button>`
     )
   ].join('');
 
@@ -148,7 +149,7 @@ function getLanguageColor(language) {
 function createProjectCard(repo) {
   const langColor = getLanguageColor(repo.language);
   const language = repo.language || 'Other';
-  const displayLanguage = language === 'Other' ? 'Code' : language;
+  const copy = translations[document.documentElement.lang];
   
   // Escape HTML to prevent XSS
   const escapedName = repo.name.replace(/[&<>"']/g, (char) => {
@@ -161,42 +162,59 @@ function createProjectCard(repo) {
   });
   
   return `
-    <div class="project-card" data-language="${language}">
+    <a class="project-card" data-language="${language}" href="${repo.html_url}" target="_blank" rel="noopener noreferrer">
       <h3 class="project-name">${escapedName}</h3>
       <p class="project-desc">${escapedDesc}</p>
       <div class="project-meta">
         <div class="project-lang">
           <span class="lang-dot" style="background-color: ${langColor}"></span>
-          <span>${displayLanguage}</span>
+          ${repo.language ? '<span>' + language + '</span>' : '<span data-i18n="projects.language">' + copy['projects.language'] + '</span>'}
         </div>
-        <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="project-link">View Code</a>
+        ${repo.name === 'portfolio' ? `
+          <span class="project-here">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+              <circle cx="12" cy="10" r="2.5"/>
+            </svg>
+            <span data-i18n="projects.here">${copy['projects.here']}</span>
+          </span>` : ''}
       </div>
-    </div>
+    </a>
   `;
 }
 
-function renderPlaceholders(container) {
-  // Fallback content if API fails or no repos found
-  const placeholders = [
-    { name: 'Portfolio V1', desc: 'My first portfolio website built with HTML/CSS.', lang: 'HTML' },
-    { name: 'E-commerce API', desc: 'RESTful API for an online store using Node.js and Express.', lang: 'JavaScript' },
-    { name: 'Task Manager', desc: 'A productivity app to manage daily tasks and goals.', lang: 'TypeScript' },
-    { name: 'Weather Dashboard', desc: 'Real-time weather tracking application using external APIs.', lang: 'React' },
-  ];
+function renderProjectFallback(container) {
+  const link = document.createElement('a');
+  link.href = 'https://github.com/' + CONFIG.GITHUB_USERNAME + '?tab=repositories';
+  link.className = 'project-link';
+  link.dataset.i18n = 'projects.unavailable';
+  link.textContent = translations[document.documentElement.lang][link.dataset.i18n];
+  container.replaceWith(link);
+}
 
-  container.innerHTML = placeholders.map(p => `
-    <div class="project-card">
-      <h3 class="project-name">${p.name}</h3>
-      <p class="project-desc">${p.desc}</p>
-      <div class="project-meta">
-        <div class="project-lang">
-          <span class="lang-dot"></span>
-          <span>${p.lang}</span>
-        </div>
-        <span class="project-link" style="cursor: not-allowed; opacity: 0.5;">Coming Soon</span>
-      </div>
-    </div>
-  `).join('');
+function initHeroRotation() {
+  const phrases = document.querySelectorAll('.hero-description span');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let current = Math.floor(Math.random() * phrases.length);
+  let timer;
+
+  function showPhrase() {
+    phrases.forEach((phrase, index) => phrase.classList.toggle('active', index === current));
+  }
+
+  function updateRotation() {
+    clearInterval(timer);
+    if (!motion.matches) {
+      timer = setInterval(() => {
+        current = (current + 1) % phrases.length;
+        showPhrase();
+      }, 7000);
+    }
+  }
+
+  showPhrase();
+  updateRotation();
+  motion.addEventListener('change', updateRotation);
 }
 
 // Hero CTA and Logo smooth scroll
@@ -218,15 +236,14 @@ function initHeroCTA() {
     });
   }
 
-  if (logoButton) {
-    logoButton.addEventListener('click', (e) => {
-      const href = logoButton.getAttribute('href');
-      if (href === '#') {
-        e.preventDefault();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+  document.querySelectorAll('.logo, .back-to-top').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      logoButton.focus({ preventScroll: true });
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
     });
-  }
+  });
 }
 
 // Global carousel state
@@ -249,7 +266,7 @@ function initCarousel(projects) {
   
   // Create dots
   carouselDots.innerHTML = projects.map((_, index) => 
-    `<button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="Go to project ${index + 1}"></button>`
+    `<button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="${translations[document.documentElement.lang]['projects.go']} ${index + 1}"></button>`
   ).join('');
   
   const dots = carouselDots.querySelectorAll('.carousel-dot');
@@ -259,11 +276,9 @@ function initCarousel(projects) {
     if (i === 0) {
       card.style.opacity = '1';
       card.style.transform = 'scale(1)';
-      card.style.cursor = 'default';
     } else {
       card.style.opacity = '0.5';
       card.style.transform = 'scale(0.95)';
-      card.style.cursor = 'pointer';
     }
   });
   
@@ -282,9 +297,8 @@ function initCarousel(projects) {
       dot.classList.toggle('active', i === index);
     });
     
-    // Update cursor style and visual state for visible cards only
+    // Update visual state for visible cards only
     visibleCards.forEach((card, i) => {
-      card.style.cursor = i === index ? 'default' : 'pointer';
       
       // Reset all cards first
       card.style.opacity = '0.5';
@@ -305,11 +319,10 @@ function initCarousel(projects) {
     });
   });
   
-  // Click to advance (tap on card)
+  // A tap on a partially visible card brings it into view first.
   cards.forEach((card) => {
     card.addEventListener('click', (e) => {
-      // Don't advance if clicking on a link
-      if (e.target.closest('a')) return;
+      if (e.detail === 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
       
       // Check if card is hidden
       if (card.classList.contains('hidden')) return;
@@ -320,6 +333,7 @@ function initCarousel(projects) {
       
       // Only advance if clicking on a non-focused card (side cards)
       if (visualIndex !== -1 && visualIndex !== carouselState.currentIndex) {
+        e.preventDefault();
         updateCarousel(visualIndex);
       }
     });
@@ -344,8 +358,8 @@ function initCarousel(projects) {
       return;
     }
     
-    touchState.startX = e.touches[0].clientX;
-    touchState.startY = e.touches[0].clientY;
+    touchState.currentX = touchState.startX = e.touches[0].clientX;
+    touchState.currentY = touchState.startY = e.touches[0].clientY;
     touchState.startTime = Date.now();
     touchState.isDragging = true;
   });
@@ -400,6 +414,49 @@ function initCarousel(projects) {
   });
 }
 
+function initProjectPreview(grid) {
+  const wrapper = grid.parentElement;
+  const toggle = document.getElementById('projects-toggle');
+  const filters = document.querySelector('.projects-filters');
+  let expanded = false;
+
+  function render() {
+    const cards = [...grid.querySelectorAll('.project-card:not(.hidden)')];
+    // The desktop grid has three columns. Measure the third row after text wraps.
+    const thirdRow = cards[6];
+    const collapsible = thirdRow && grid.offsetWidth > 0;
+    const collapsed = collapsible && !expanded;
+    wrapper.classList.toggle('collapsed', !!collapsed);
+    if (collapsed) {
+      wrapper.style.setProperty('--preview-height', `${thirdRow.offsetTop + thirdRow.offsetHeight / 2}px`);
+      wrapper.style.setProperty('--fade-height', `${thirdRow.offsetHeight / 2}px`);
+    }
+    cards.forEach((card, i) => { card.inert = !!collapsed && i >= 6; });
+    toggle.hidden = !collapsible;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.dataset.i18n = expanded ? 'projects.less' : 'projects.more';
+    toggle.textContent = translations[document.documentElement.lang][toggle.dataset.i18n];
+    return thirdRow;
+  }
+
+  toggle.addEventListener('click', event => {
+    expanded = !expanded;
+    const firstNewCard = render();
+    if (!expanded) {
+      toggle.scrollIntoView({ block: 'nearest' });
+    } else if (event.detail === 0) {
+      firstNewCard.focus({ preventScroll: true });
+    }
+  });
+  filters.addEventListener('click', event => {
+    if (!event.target.closest('.filter-btn')) return;
+    expanded = false;
+    render();
+  });
+  new ResizeObserver(render).observe(grid);
+  render();
+}
+
 // Project Filters Logic
 function initProjectFilters() {
   const filterButtons = document.querySelectorAll('.filter-btn');
@@ -452,7 +509,7 @@ function updateCarouselFilter(filter) {
   
   // Update dots to match visible cards
   carouselDots.innerHTML = visibleCards.map((_, index) => 
-    `<button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="Go to project ${index + 1}"></button>`
+    `<button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="${translations[document.documentElement.lang]['projects.go']} ${index + 1}"></button>`
   ).join('');
   
   // Reset carousel state to first visible card
@@ -466,11 +523,9 @@ function updateCarouselFilter(filter) {
     if (i === 0) {
       card.style.opacity = '1';
       card.style.transform = 'scale(1)';
-      card.style.cursor = 'default';
     } else {
       card.style.opacity = '0.5';
       card.style.transform = 'scale(0.95)';
-      card.style.cursor = 'pointer';
     }
   });
   
@@ -493,11 +548,9 @@ function updateCarouselFilter(filter) {
         if (i === index) {
           card.style.opacity = '1';
           card.style.transform = 'scale(1)';
-          card.style.cursor = 'default';
         } else {
           card.style.opacity = '0.5';
           card.style.transform = 'scale(0.95)';
-          card.style.cursor = 'pointer';
         }
       });
       
@@ -548,43 +601,28 @@ function initActiveNavigation() {
   const sections = document.querySelectorAll('section[id], main[id]');
   const navLinks = document.querySelectorAll('.nav-links a');
   const logo = document.querySelector('.logo');
-  const heroSection = document.querySelector('.hero');
+  const cv = document.getElementById('cv');
+  const menuLinks = document.querySelectorAll('.nav-links a, .mobile-nav-links a');
 
   function updateActiveNav() {
     let current = '';
-    const scrollY = window.scrollY || window.pageYOffset;
-
-    // Check if we're in the hero section (top of page)
-    if (heroSection && scrollY < heroSection.offsetHeight - 200) {
-      // Highlight logo when in hero section
-      if (logo) {
-        logo.classList.add('active');
-      }
-      // Remove active from all nav links
-      navLinks.forEach(link => {
-        link.classList.remove('active');
-      });
-    } else {
-      // Remove active from logo when not in hero
-      if (logo) {
-        logo.classList.remove('active');
-      }
-
-      // Standard section detection
-      sections.forEach(section => {
-        const sectionTop = section.offsetTop;
-        if (scrollY >= sectionTop - 200) {
-          current = section.getAttribute('id');
-        }
-      });
-
-      navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.getAttribute('href') === `#${current}`) {
-          link.classList.add('active');
-        }
-      });
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= 200) current = section.id;
     }
+
+    // The last section can run out of scroll space before reaching the usual threshold.
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    if (cv && atBottom) {
+      current = cv.id;
+    }
+
+    logo?.classList.toggle('active', !current);
+    menuLinks.forEach(link => {
+      const active = link.hash === '#' + current;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
   }
 
   // Smooth scroll for nav links
@@ -604,42 +642,112 @@ function initActiveNavigation() {
 
 
   window.addEventListener('scroll', updateActiveNav);
-  updateActiveNav(); // Initial call
+  window.addEventListener('resize', updateActiveNav);
+  new ResizeObserver(updateActiveNav).observe(document.body);
+  updateActiveNav();
 }
 
 function initLanguage() {
-  const langToggle = document.getElementById('lang-toggle');
-  const savedLang = localStorage.getItem('language') || 'en';
+  const saved = localStorage.getItem('language');
+  setLanguage(Object.hasOwn(translations, saved) ? saved : 'en');
+  document.getElementById('language-options').addEventListener('click', event => {
+    const option = event.target.closest('button');
+    if (option) setLanguage(option.value);
+  });
+}
 
-  // Set initial state
-  setLanguage(savedLang);
+function initNavPickers() {
+  let current;
+  let closeTimer;
 
-  if (langToggle) {
-    langToggle.addEventListener('click', () => {
-      const currentLang = document.documentElement.getAttribute('lang') || 'en';
-      const newLang = currentLang === 'en' ? 'es' : 'en';
-      setLanguage(newLang);
+  function show(picker) {
+    clearTimeout(closeTimer);
+    if (picker === current) return;
+    if (current) {
+      current.querySelector('.picker-options').hidden = true;
+      current.querySelector('.picker-trigger').setAttribute('aria-expanded', 'false');
+    }
+    current = picker;
+    if (current) {
+      current.querySelector('.picker-options').hidden = false;
+      current.querySelector('.picker-trigger').setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  for (const picker of document.querySelectorAll('.nav-picker')) {
+    const trigger = picker.querySelector('.picker-trigger');
+    const options = picker.querySelector('.picker-options');
+
+    picker.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') show(picker);
+    });
+    picker.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && current === picker && !options.contains(document.activeElement)) {
+        closeTimer = setTimeout(() => show(null), 150);
+      }
+    });
+    trigger.addEventListener('focus', () => {
+      if (trigger.matches(':focus-visible')) show(picker);
+    });
+    trigger.addEventListener('click', event => {
+      if (event.detail === 0) {
+        show(picker);
+        options.querySelector('button').focus();
+      } else {
+        show(event.pointerType === 'touch' && current === picker ? null : picker);
+      }
+    });
+    picker.addEventListener('focusout', event => {
+      if (current === picker && !picker.contains(event.relatedTarget)) show(null);
+    });
+    options.addEventListener('click', event => {
+      if (!event.target.closest('button')) return;
+      trigger.focus({ preventScroll: true });
+      show(null);
     });
   }
+
+  document.addEventListener('pointerdown', event => {
+    if (current && !current.contains(event.target)) show(null);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !current) return;
+    if (current.contains(document.activeElement)) current.querySelector('.picker-trigger').focus();
+    show(null);
+  });
 }
 
 function setLanguage(lang) {
   document.documentElement.setAttribute('lang', lang);
   localStorage.setItem('language', lang);
 
-  // Update toggle text
+  const copy = translations[lang];
   const langToggle = document.getElementById('lang-toggle');
-  if (langToggle) {
-    langToggle.textContent = lang.toUpperCase();
-  }
+  document.querySelectorAll('#language-options button').forEach(option => {
+    const active = option.value === lang;
+    option.setAttribute('aria-pressed', String(active));
+    if (active) langToggle.setAttribute('aria-label', copy['nav.language'] + ', ' + option.textContent);
+  });
+
+  document.title = 'Matías Carabella | ' + copy['hero.subtitle'];
+  document.querySelectorAll('[data-i18n-label]').forEach(el => {
+    el.setAttribute('aria-label', copy[el.dataset.i18nLabel]);
+  });
+  document.querySelectorAll('.company-url').forEach(link => {
+    const name = link.parentElement.firstChild.textContent.trim();
+    link.setAttribute('aria-label', copy['nav.visit'].replace('{name}', name));
+  });
+  document.querySelectorAll('.carousel-dot').forEach(dot => {
+    dot.setAttribute('aria-label', copy['projects.go'] + ' ' + (Number(dot.dataset.index) + 1));
+  });
 
   // Update text content
   const elements = document.querySelectorAll('[data-i18n]');
   elements.forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (translations[lang] && translations[lang][key]) {
-      // These About translations include links.
-      if (key === 'about.paragraph2' || key === 'about.contact') {
+      // These About translations include inline markup.
+      if (key === 'about.greeting' || key === 'about.paragraph2' || key === 'about.contact') {
         el.innerHTML = translations[lang][key];
       } else {
         el.textContent = translations[lang][key];
@@ -650,12 +758,7 @@ function setLanguage(lang) {
   // Update CV download link
   const cvDownload = document.getElementById('cv-download');
   if (cvDownload) {
-    cvDownload.href = lang === 'en' ? './cvs/CV - Matías Carabella - EN.pdf' : './cvs/CV - Matías Carabella - ES.pdf';
+    cvDownload.href = lang === 'es' ? './cvs/CV - Matías Carabella - ES.pdf' : './cvs/CV - Matías Carabella - EN.pdf';
   }
   
-  // Update filter "All" button text
-  const allFilterBtn = document.querySelector('.filter-btn[data-filter="all"]');
-  if (allFilterBtn) {
-    allFilterBtn.textContent = translations[lang]['projects.filter.all'] || 'All';
-  }
 }
