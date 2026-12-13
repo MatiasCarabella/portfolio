@@ -1,95 +1,41 @@
-# Portfolio
-<img width="1880" height="876" alt="image" src="https://github.com/user-attachments/assets/4c617b8c-7e0a-4a02-aad1-6a843a452bc7" />
-A modern, responsive portfolio website showcasing my experience, projects, and technical skills as a Software Engineer. Built with vanilla JavaScript and featuring smooth animations, dark/light themes, and bilingual support.
+# Matías Carabella · Software Engineer
 
-## 🚀 Features
+[**Visit my portfolio**](https://matiascarabella.github.io/portfolio/?design=lethe) · [GitHub](https://github.com/MatiasCarabella) · [LinkedIn](https://www.linkedin.com/in/matiascarabella/)
 
-- **Responsive Design** - Fully responsive with mobile-optimized carousel and hamburger menu
-- **Dark/Light Mode** - Toggle between themes with persistent localStorage preference
-- **Bilingual** - Complete English and Spanish (EN/ES) support with instant switching
-- **Dynamic Projects** - Automatically fetches and displays GitHub repositories via API
-- **Interactive Filters** - Filter projects by programming language with smooth transitions
-- **Touch-Friendly Carousel** - Swipeable project carousel on mobile with peek views
-- **Smooth Animations** - Particle background effects and smooth scroll navigation
-- **Performance Optimized** - Fast loading with minimal dependencies and Vite bundling
+I built this site to share my work and experiment with how typography, illustration and motion change the feel of the same page. Each design has its own artwork, from the moving rings in Flux to the fractured marble portrait in Lethe.
 
-## 🛠️ Tech Stack
+## Explore the designs
 
-- **Vanilla JavaScript** - No frameworks, pure ES6+ modules
-- **CSS3** - Custom properties for theming, modern layouts
-- **Vite** - Fast build tool and dev server
-- **GitHub API** - Dynamic project fetching
+| [Flux](https://matiascarabella.github.io/portfolio/?design=flux) | [Solstice](https://matiascarabella.github.io/portfolio/?design=solstice) |
+| :---: | :---: |
+| [![Mint rings tracing a trefoil on a dark grid](docs/themes/flux.png)](https://matiascarabella.github.io/portfolio/?design=flux) | [![An orange sun above layers of mountain ridges](docs/themes/solstice.png)](https://matiascarabella.github.io/portfolio/?design=solstice) |
+| **[Apex](https://matiascarabella.github.io/portfolio/?design=apex)** | **[Lethe](https://matiascarabella.github.io/portfolio/?design=lethe)** |
+| [![A race car split between its painted body and a technical drawing](docs/themes/apex.png)](https://matiascarabella.github.io/portfolio/?design=apex) | [![A grayscale marble portrait framed by geometric linework](docs/themes/lethe.png)](https://matiascarabella.github.io/portfolio/?design=lethe) |
 
-## 🎨 Sections
+Choose a design with the palette icon. Each one works in light and dark mode, and the site remembers your choices. A direct design link opens that version without overwriting your saved preference.
 
-- **Hero** - Eye-catching introduction with animated particle background and smooth scroll CTA
-- **About** - Personal introduction highlighting my background and current role
-- **Experience** - Comprehensive work history with company logos, role details, and achievements
-- **Tech Stack** - Technologies organized by category (Languages, Frameworks, Databases, Cloud, etc.)
-- **Projects** - Dynamic GitHub repositories with language-based filtering and mobile carousel
-- **CV** - Downloadable bilingual resume in PDF format (EN/ES)
+## How it works
 
-## 🚦 Getting Started
+- **Artwork** — Vanilla JavaScript and the Canvas API draw the hero illustrations. Animation pauses when the artwork leaves the viewport and respects reduced-motion preferences.
+- **Languages** — Switch between English, Spanish and Brazilian Portuguese. CVs are available in English and Spanish.
+- **Projects** — The site fetches public repositories from GitHub, puts three featured projects first and lets visitors filter by programming language.
+- **Layout** — CSS custom properties carry each design through the navigation, experience timeline, technology cards and footer. On mobile, projects become a swipeable carousel.
 
-### Prerequisites
+## Run locally
 
-- Node.js (v16 or higher)
-- npm or yarn
+Use Node.js 26 LTS and the included npm.
 
-### Installation
-
-```bash
-# Clone the repository
+```sh
 git clone https://github.com/MatiasCarabella/portfolio.git
-
-# Navigate to project directory
 cd portfolio
-
-# Install dependencies
-npm install
-
-# Start development server
+npm ci
 npm run dev
 ```
 
-### Build for Production
+Open the URL Vite prints, usually [localhost:5173/portfolio/](http://localhost:5173/portfolio/). To preview the production build, run `npm run build` followed by `npm run preview`.
 
-```bash
-npm run build
-```
+## Deployment
 
-The optimized files will be in the `dist` folder.
+The [GitHub Pages workflow](.github/workflows/deploy.yml) builds the site with Vite and publishes `dist/` on pushes to `main`. The base path is set to `/portfolio/` in [vite.config.js](vite.config.js).
 
-## 🌐 Deployment
-
-This project is configured to automatically deploy to GitHub Pages using GitHub Actions.
-
-### Automatic Deployment
-
-Every push to the `main` branch will automatically:
-1. Build the project
-2. Deploy to GitHub Pages
-
-## 📝 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 📧 Contact
-
-Feel free to reach out:
-
-- **Email**: matias.carabella@outlook.com
-- **LinkedIn**: [linkedin.com/in/matiascarabella](https://www.linkedin.com/in/matiascarabella/)
-- **GitHub**: [github.com/MatiasCarabella](https://github.com/MatiasCarabella)
-
-## 🎯 Highlights
-
-- **Mobile-First Approach** - Hamburger menu with slide-in navigation and social links
-- **Smart Carousel** - Click side cards to navigate, swipe gestures, and visual focus indicators
-- **Active Navigation** - Navbar highlights current section with smooth transitions
-- **Accessibility** - Semantic HTML, ARIA labels, and keyboard navigation support
-- **GitHub Integration** - The 'My Projects' section automatically syncs with my repositories
-
----
-
-Made with 💜 by Matías Carabella
+[MIT License](LICENSE)
