@@ -658,6 +658,10 @@ function initLanguage() {
 }
 
 function initNavPickers() {
+  const design = document.querySelector('.design-trigger');
+  if (!localStorage.getItem('design') && !localStorage.getItem('designPickerSeen')) {
+    design.classList.add('design-halo');
+  }
   let current;
   let closeTimer;
 
@@ -671,7 +675,12 @@ function initNavPickers() {
     current = picker;
     if (current) {
       current.querySelector('.picker-options').hidden = false;
-      current.querySelector('.picker-trigger').setAttribute('aria-expanded', 'true');
+      const trigger = current.querySelector('.picker-trigger');
+      trigger.setAttribute('aria-expanded', 'true');
+      if (trigger === design && design.classList.contains('design-halo')) {
+        design.classList.remove('design-halo');
+        localStorage.setItem('designPickerSeen', '1');
+      }
     }
   }
 

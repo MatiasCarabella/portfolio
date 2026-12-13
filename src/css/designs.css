@@ -35,6 +35,32 @@
   transform: translateY(2px) rotate(225deg);
 }
 
+.design-trigger.design-halo {
+  position: relative;
+  color: var(--primary-color);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.design-halo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid currentColor;
+  opacity: .27;
+}
+
+@keyframes design-halo {
+  0% { opacity: 0; transform: scale(.97); }
+  25% { opacity: .38; }
+  100% { opacity: 0; transform: scale(1.36); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .design-halo::before { animation: design-halo 1.9s .6s ease-out 2 forwards; }
+}
+
 .picker-options {
   position: absolute;
   top: calc(100% + 8px);
