@@ -1,4 +1,5 @@
 import { solstice } from './solstice.js';
+import { umbra, invalidateUmbra } from './umbra.js';
 import { apex } from './motorsport.js';
 import { cipher, entropy, relic, lethe, marble } from './geometry.js';
 
@@ -67,7 +68,7 @@ function flux(ctx, width, height, dark, preview, time) {
   }
 }
 
-const renderers = { flux, solstice, apex, cipher, entropy, relic, lethe };
+const renderers = { flux, solstice, apex, umbra, cipher, entropy, relic, lethe };
 
 function draw(canvas, design, preview = false, time = 0) {
   const width = canvas.clientWidth;
@@ -168,8 +169,16 @@ export function initDesign() {
     visible = entry.isIntersecting;
     drawHero();
   }).observe(canvas);
-  new ResizeObserver(drawHero).observe(canvas);
+  // Recompute Umbra's outer orbit when the translated hero button changes size.
+  const resize = new ResizeObserver(entries => {
+    if (root.dataset.design === 'umbra') invalidateUmbra(canvas);
+    else if (!entries.some(entry => entry.target === canvas)) return;
+    drawHero();
+  });
+  resize.observe(canvas);
+  resize.observe(document.querySelector('.hero .cta-button'));
   new MutationObserver(() => {
+    if (root.dataset.design !== 'umbra') invalidateUmbra(canvas);
     drawHero();
     renderPicker();
   }).observe(root, { attributeFilter: ['data-theme', 'data-design'] });

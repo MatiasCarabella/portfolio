@@ -12,6 +12,10 @@ I built this site to share my work and experiment with how typography, illustrat
 | **[Apex](https://matiascarabella.github.io/portfolio/?design=apex)** | **[Lethe](https://matiascarabella.github.io/portfolio/?design=lethe)** |
 | [![A race car split between its painted body and a technical drawing](docs/themes/apex.png)](https://matiascarabella.github.io/portfolio/?design=apex) | [![A grayscale marble portrait framed by geometric linework](docs/themes/lethe.png)](https://matiascarabella.github.io/portfolio/?design=lethe) |
 
+| [Umbra](https://matiascarabella.github.io/portfolio/?design=umbra) |
+| :---: |
+| [![Four planets orbit a violet black hole in a field of stars](docs/themes/umbra.png)](https://matiascarabella.github.io/portfolio/?design=umbra) |
+
 Choose a design with the palette icon. Each one works in light and dark mode, and the site remembers your choices. A direct design link opens that version without overwriting your saved preference.
 
 ## How it works
@@ -46,7 +50,7 @@ python -m venv .venv
 npm run cv
 ```
 
-After each edit, run `npm run cv`. The generator checks layout and links before writing the eight A4 PDFs in [public/cvs](public/cvs). Review and commit the PDFs with the source changes. The site build serves those files directly, so deployment needs no Python or Windows fonts.
+After each edit, run `npm run cv`. The generator checks layout and links before writing the A4 PDFs in [public/cvs](public/cvs). Review and commit the PDFs with the source changes. The site build serves those files directly, so deployment needs no Python or Windows fonts.
 
 Each theme has its own English and Spanish CVs. The portfolio link inside each PDF returns to the same theme. Flux keeps the original download URLs. Portuguese visitors get the English PDF for their selected theme.
 

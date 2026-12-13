@@ -168,7 +168,7 @@ function createProjectCard(repo) {
       <p class="project-desc">${escapedDesc}</p>
       <div class="project-meta">
         <div class="project-lang">
-          <span class="lang-dot" style="background-color: ${langColor}"></span>
+          <span class="lang-dot" aria-hidden="true" style="--language-color: ${langColor}"></span>
           ${repo.language ? '<span>' + language + '</span>' : '<span data-i18n="projects.language">' + copy['projects.language'] + '</span>'}
         </div>
         ${repo.name === 'portfolio' ? `
@@ -770,7 +770,7 @@ function setLanguage(lang) {
 function initCvDownload() {
   const root = document.documentElement;
   const link = document.getElementById('cv-download');
-  const editions = { lethe: 'Lethe', solstice: 'Solstice', apex: 'Apex' };
+  const editions = { lethe: 'Lethe', solstice: 'Solstice', apex: 'Apex', umbra: 'Umbra' };
   function update() {
     const language = root.lang === 'es' ? 'ES' : 'EN';
     const edition = editions[root.dataset.design];

@@ -530,20 +530,30 @@ main,
 }
 
 .company-logo {
+  flex: none;
   width: 48px;
   height: 48px;
   object-fit: contain;
   border-radius: 8px;
 }
 
-/* Make Aivo SVG white in dark mode for visibility */
-[data-theme="dark"] img[alt="Aivo Logo"] {
-  filter: brightness(0) saturate(100%) invert(1);
+/* Compensate for the transparent margin on both Cloud Solutions assets.
+   Keep the same center and 48px layout slot as the other marks. */
+.logo-cloudsolutions {
+  scale: 1.25;
 }
 
-/* Make Cloud Solutions logo more saturated in dark mode */
-[data-theme="dark"] img[alt="Cloud Solutions Logo"] {
-  filter: brightness(1.3) contrast(1.1);
+/* Lethe and Solstice use monochrome company marks in both modes. */
+:is([data-design="lethe"], [data-design="solstice"], [data-theme="dark"]) .logo-mercadolibre {
+  content: url('/assets/company-logos/mercadolibre-outline.svg');
+}
+
+:is([data-design="lethe"], [data-design="solstice"], [data-theme="dark"]) .logo-cloudsolutions {
+  content: url('/assets/company-logos/cloudsolutionslatam-outline.svg');
+}
+
+[data-theme="dark"] .company-logo {
+  filter: brightness(0) invert(1);
 }
 
 .company-details {
@@ -717,7 +727,6 @@ main,
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  background-color: rgba(0, 0, 0, 0.03);
   color: var(--primary-color);
   object-fit: contain;
 }
@@ -734,10 +743,6 @@ img[alt="GitHub"] {
 [data-theme="dark"] img[alt="GitHub"],
 [data-theme="dark"] .tech-icon-monochrome {
   filter: brightness(0) saturate(100%) invert(1);
-}
-
-.tech-icon.aws-icon {
-  background-color: transparent;
 }
 
 [data-theme="dark"] .aws-lettering {
@@ -1056,7 +1061,7 @@ img[alt="GitHub"] {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: var(--primary-color);
+  background-color: var(--language-color, var(--primary-color));
 }
 
 .project-link {

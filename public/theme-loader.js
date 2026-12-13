@@ -2,7 +2,7 @@
 (function () {
     try {
         const params = new URLSearchParams(location.search);
-        const designs = ['flux', 'solstice', 'apex', 'lethe'];
+        const designs = ['flux', 'solstice', 'apex', 'lethe', 'umbra'];
         const resolve = name => name === 'signal' ? 'flux' : name === 'folio' ? 'solstice' : name;
         const requested = resolve(params.get('design'));
         const saved = localStorage.getItem('design');

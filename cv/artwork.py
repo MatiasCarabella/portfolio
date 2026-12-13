@@ -162,3 +162,38 @@ def finish_line(c):
     for x in range(0, 206, 20):
         c.rect(x, 0, 10, 7, stroke=0, fill=1)
     c.restoreState()
+
+
+def eclipse(c, ink, accent):
+    def glint(size, color):
+        c.saveState()
+        c.translate(0, -17)
+        c.scale(size, size)
+        c.setFillColor(color)
+        p = c.beginPath()
+        p.moveTo(0, 1)
+        p.curveTo(0.1, 0.15, 0.1, 0.1, 0.76, 0)
+        p.curveTo(0.1, -0.1, 0.1, -0.15, 0, -1)
+        p.curveTo(-0.1, -0.15, -0.1, -0.1, -0.76, 0)
+        p.curveTo(-0.1, 0.1, -0.1, 0.15, 0, 1)
+        c.drawPath(p, fill=1, stroke=0)
+        c.restoreState()
+
+    violet = "#a17ae9"
+    c.saveState()
+    c.translate(523, H - 71)
+    c.setLineWidth(0.55)
+    c.setStrokeColor(accent)
+    c.setFillColor(ink)
+    c.rotate(27)
+    for i in range(72):
+        t = i * pi / 36
+        radius = 34 if i % 6 == 0 else 30 if i % 2 == 0 else 27
+        c.setStrokeColor(violet if i % 2 else accent)
+        c.line(23 * cos(t), 23 * sin(t), radius * cos(t), radius * sin(t))
+    for y, radius, color in [(0, 20.6, accent), (0.75, 19, "#ffffff"), (2.6, 17.5, ink)]:
+        c.setFillColor(color)
+        c.circle(0, y, radius, fill=1, stroke=0)
+    glint(7, "#ffffff")
+    glint(3.5, violet)
+    c.restoreState()

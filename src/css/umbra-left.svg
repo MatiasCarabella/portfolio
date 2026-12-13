@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 184" fill="#a17ae9">
+  <defs>
+    <path id="spark" d="M0-9Q.6-.75 7 0Q.6.75 0 9Q-.6.75-7 0Q-.6-.75 0-9"/>
+    <radialGradient id="ball" cx=".76" cy=".2" r=".8">
+      <stop stop-color="#faf2ff"/><stop offset=".36" stop-color="#b192f3"/><stop offset="1" stop-color="#583796"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .trail { stroke: #a17ae9; stroke-width: .85; stroke-opacity: .34; fill: none }
+    @media (max-width: 310px) { .trail { stroke-width: 1.5; stroke-opacity: .48 } }
+  </style>
+    <g class="trail">
+      <path d="M-20 54 Q220 24 431 182"/>
+      <path d="M-20 81 Q130 46 344 185" opacity=".64"/>
+    </g>
+    <g transform="translate(178 63) rotate(-28)">
+      <circle r="13" fill="url(#ball)"/>
+      <ellipse rx="24" ry="5.4" stroke="#a17ae9" fill="none"/>
+      <circle r="13" fill="url(#ball)" clip-path="inset(0 0 50% 0)"/>
+    </g>
+    <circle cx="66" cy="70" r="2.6"/>
+    <use href="#spark" transform="translate(326 117) scale(.8)"/>
+    <use href="#spark" transform="translate(271 37) scale(.48)"/>
+</svg>

@@ -6,7 +6,7 @@ import os
 from io import BytesIO
 from pathlib import Path
 
-from artwork import afterglow, finish_line, knot, orbit, race_car, ridges, stripes
+from artwork import afterglow, eclipse, finish_line, knot, orbit, race_car, ridges, stripes
 from pypdf import PdfReader
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
@@ -47,6 +47,11 @@ def render(data, lang, theme):
     muted = "#bed5ce" if flux else "#4b4b4b"
     solstice = theme == "Solstice"
     apex = theme == "Apex"
+    umbra = theme == "Umbra"
+    if umbra:
+        ink, accent, bg = "#21162e", "#6735ad", "#110c21"
+        rule, subrule = "#c6b3df", "#624e81"
+        highlight, body, muted = "#cbb0ff", "#faf7ff", "#d4c9ea"
     if solstice:
         ink, accent, bg = "#33241f", "#a33717", "#faf3e4"
         rule = subrule = "#cdac94"
@@ -85,7 +90,9 @@ def render(data, lang, theme):
     def heading(y, label, side=True):
         x = 22 if side else 247
         color = highlight if side else accent
-        if solstice:
+        if umbra:
+            end = text(x, y, label, 11, "segoeui", color, 1.55)
+        elif solstice:
             end = text(x, y, label.capitalize(), 14, "georgiai", color)
         elif apex:
             stripes(c, x, y, color, 8)
@@ -98,7 +105,16 @@ def render(data, lang, theme):
         line(end + 10, y - 4, 198 if side else 570, y - 4, subrule if side else rule)
 
     def marker(y, first):
-        if solstice:
+        if umbra:
+            circle(250, y, 3.3, accent, first, 0.9)
+            if first:
+                c.saveState()
+                c.translate(250, H - y)
+                c.rotate(32)
+                c.setLineWidth(0.55)
+                c.ellipse(-6, -1.6, 6, 1.6)
+                c.restoreState()
+        elif solstice:
             circle(250, y, 3.5, accent, first, 0.85)
         elif apex:
             c.setFillColor("#ec442e" if first else "#ffffff")
@@ -122,7 +138,12 @@ def render(data, lang, theme):
     c.setFillColor(bg)
     c.rect(0, 0, 220, H, stroke=0, fill=1)
     c.drawImage(str(ROOT / "portrait.jpg"), 22, H - 200, 176, 176)
-    if solstice:
+    if umbra:
+        eclipse(c, ink, accent)
+        text(245, 67, data["firstName"], 51, "segoeuil", ink, -2.2)
+        text(245, 114, data["lastName"], 51, "segoeuil", ink, -2.2)
+        text(247, 140, data["role"].upper(), 11, "segoeui", accent, 1.8)
+    elif solstice:
         afterglow(c, line)
         text(245, 67, data["firstName"], 51, "georgia", ink, -2.2)
         text(245, 114, data["lastName"], 51, "georgia", ink, -2.2)
@@ -186,7 +207,13 @@ def render(data, lang, theme):
         text(22, y + 33, education["dates"], 9.2, "segoeui", muted)
     heading(729, headings["languages"].upper())
     text(22, 754, data["languages"], 10.3, "segoeui", body)
-    if solstice:
+    if umbra:
+        c.setStrokeColor(highlight)
+        c.setLineWidth(0.6)
+        c.arc(-40, -85, 260, 32, 43, 94)
+        for x, y, radius in [(34, 792, 1), (68, 811, 0.55), (151, 787, 0.8), (180, 800, 1.1)]:
+            circle(x, y, radius, highlight, True)
+    elif solstice:
         ridges(c)
     elif apex:
         finish_line(c)
@@ -239,6 +266,7 @@ def render(data, lang, theme):
         "Lethe": ("timesbd", 14),
         "Solstice": ("georgia", 13),
         "Apex": ("segoeuiz", 12.4),
+        "Umbra": ("seguisb", 12.4),
     }[theme]
     date_font = "consola" if flux or apex else "segoeui"
     for job, paragraphs in zip(jobs, blocks):
@@ -283,14 +311,15 @@ def main():
     parser.add_argument(
         "--preview",
         action="store_true",
-        help="Build all four designs in output/pdf for local review",
+        help="Build all designs in output/pdf for local review",
     )
     preview = parser.parse_args().preview
     target = ROOT.parent / "output" / "pdf" if preview else OUTPUT
-    themes = ["Flux", "Solstice", "Apex", "Lethe"]
+    themes = ["Flux", "Solstice", "Apex", "Lethe", "Umbra"]
     fonts = Path(os.environ.get("CV_FONTS", "C:/Windows/Fonts"))
     faces = [
         "segoeui",
+        "segoeuil",
         "seguisb",
         "segoeuib",
         "seguibl",

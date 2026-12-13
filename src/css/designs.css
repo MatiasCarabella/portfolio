@@ -865,14 +865,19 @@
   [data-design="relic"] .hero::after { inset: 88px 3vw 16px; }
 }
 
-/* Lethe */
+/* Fit five previews on one row or wrap into centered rows. */
 :root:not([data-preview]) #design-picker:not([hidden]) {
-  max-width: min(302px, 100vw - 150px);
+  max-width: min(374px, 100vw - 150px);
   justify-content: center;
 }
-@media (max-width: 451px) {
-  :root:not([data-preview]) #design-picker:not([hidden]) { width: 158px; }
+@media (max-width: 523px) {
+  :root:not([data-preview]) #design-picker:not([hidden]) { width: 230px; }
 }
+@media (max-width: 380px) {
+  :root:not([data-preview]) #design-picker:not([hidden]) { width: 194px; max-width: calc(100vw - 116px); }
+}
+
+/* Lethe */
 [data-design="lethe"] {
   --bg-color: #ededed;
   --text-color: #151515;
@@ -883,7 +888,9 @@
   --text-color: #ededed;
   --primary-color: #dedede;
 }
-[data-design="lethe"] #app > :is(header,section,main,nav,footer,.mobile-menu) {
+/* Keep the flags and the design previews in their original colors. */
+[data-design="lethe"] #app > :is(header,section:not(.about-section),main,footer,.mobile-menu),
+[data-design="lethe"] .nav-left {
   filter: grayscale(1);
 }
 [data-design="lethe"] .hero {
@@ -1006,6 +1013,41 @@
 [data-design="lethe"] .project-card:is(:hover,:focus-visible)::after { opacity: 1; }
 [data-design="lethe"] :is(.filter-btn,.tech-section-title,.date-range,#projects-toggle) {
   font-family: Consolas, monospace;
+}
+/* Match each language to its filter even without color. */
+[data-design="lethe"] :is([data-language="Java"], [data-filter="Java"]) {
+  --marker: circle(43%);
+}
+[data-design="lethe"] :is([data-language="JavaScript"], [data-filter="JavaScript"]) {
+  --marker: inset(12%);
+}
+[data-design="lethe"] :is([data-language="Python"], [data-filter="Python"]) {
+  --marker: polygon(50% 0, 100% 90%, 0 90%);
+}
+[data-design="lethe"] :is([data-language="PHP"], [data-filter="PHP"]) {
+  --marker: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+[data-design="lethe"] :is([data-language="C++"], [data-filter="C++"]) {
+  --marker: polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%);
+}
+[data-design="lethe"] :is([data-language="HTML"], [data-filter="HTML"]) {
+  --marker: polygon(0 5%,100% 5%,50% 50%,100% 95%,0 95%,50% 50%);
+}
+[data-design="lethe"] :is([data-language="TypeScript"], [data-filter="TypeScript"]) {
+  --marker: polygon(0 93%,32% 7%,58% 7%,26% 93%,42% 93%,74% 7%,100% 7%,68% 93%);
+}
+[data-design="lethe"] .filter-btn:not([data-filter="all"])::before {
+  content: '';
+  display: inline-block;
+  margin-right: .55em;
+}
+[data-design="lethe"] .filter-btn::before,
+[data-design="lethe"] .lang-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 0;
+  background-color: currentColor;
+  clip-path: var(--marker, inset(40% 5%));
 }
 [data-design="lethe"] .tech-section-title {
   font-size: .95rem;
