@@ -3,3 +3,7 @@ dist
 .DS_Store
 .env
 .vscode
+.venv/
+__pycache__/
+/tmp/pdfs/
+/output/pdf/

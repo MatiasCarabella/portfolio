@@ -34,6 +34,22 @@ npm run dev
 
 Open the URL Vite prints, usually [localhost:5173/portfolio/](http://localhost:5173/portfolio/). To preview the production build, run `npm run build` followed by `npm run preview`.
 
+## Update the CVs
+
+Edit [the bilingual master](cv/content.json) once. Shared fields cover contact details, technologies and employers. Translated fields keep English and Spanish alongside each other. Each group of skills is separated by a small gap, and long rows wrap automatically.
+
+On Windows, set up the generator once with Python 3.13 and the system fonts Segoe UI, Consolas, Georgia and Times New Roman.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r cv/requirements.txt
+npm run cv
+```
+
+After each edit, run `npm run cv`. The generator checks layout and links before writing the eight A4 PDFs in [public/cvs](public/cvs). Review and commit the PDFs with the source changes. The site build serves those files directly, so deployment needs no Python or Windows fonts.
+
+Each theme has its own English and Spanish CVs. The portfolio link inside each PDF returns to the same theme. Flux keeps the original download URLs. Portuguese visitors get the English PDF for their selected theme.
+
 ## Deployment
 
 The [GitHub Pages workflow](.github/workflows/deploy.yml) builds the site with Vite and publishes `dist/` on pushes to `main`. The base path is set to `/portfolio/` in [vite.config.js](vite.config.js).

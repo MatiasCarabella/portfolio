@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "cv": ".venv\\Scripts\\python.exe cv/build.py",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"

@@ -1,0 +1,170 @@
+{
+  "firstName": "Matías",
+  "lastName": "Carabella",
+  "role": "Software Engineer",
+  "location": "Buenos Aires, Argentina",
+  "links": [
+    {
+      "label": "matiascarabella.github.io/portfolio",
+      "url": "https://matiascarabella.github.io/portfolio/?design={theme}"
+    },
+    {
+      "label": "linkedin.com/in/matiascarabella",
+      "url": "https://www.linkedin.com/in/matiascarabella"
+    },
+    {
+      "label": "github.com/MatiasCarabella",
+      "url": "https://github.com/MatiasCarabella"
+    },
+    {
+      "label": "matias.carabella@outlook.com",
+      "url": "mailto:matias.carabella@outlook.com"
+    }
+  ],
+  "summary": {
+    "en": "I build backend systems at Mercado Libre for applications that serve millions of users. My interests include artificial intelligence and cybersecurity. I enjoy supporting my colleagues and believe knowledge is meant to be shared.",
+    "es": "Desarrollo sistemas backend en Mercado Libre para aplicaciones que usan millones de personas. Me interesan la inteligencia artificial y la ciberseguridad. Disfruto ayudar a mis compañeros y creo que el conocimiento cobra más valor cuando se comparte."
+  },
+  "experience": [
+    {
+      "title": "Software Engineer",
+      "company": "Mercado Libre",
+      "dates": {
+        "en": "Jan 2025 – Present",
+        "es": "Ene 2025 – Actualidad"
+      },
+      "bullets": [
+        {
+          "en": "Built Broadcast Channels so sellers could send targeted messages to followers and publish Stories with AI-enhanced images.",
+          "es": "Desarrollé Canales de difusión para que los vendedores pudieran enviar mensajes segmentados a sus seguidores y publicar historias con imágenes mejoradas con IA."
+        },
+        {
+          "en": "Built an opt-in automation that selects the most relevant promotion or coupon for each audience and sends it to them.",
+          "es": "Implementé una automatización que los vendedores pueden activar para seleccionar y enviar la promoción o el cupón más relevante a cada audiencia."
+        },
+        {
+          "en": "Led the migration from Java 17 to 25, improving performance with newer language features while maintaining compatibility.",
+          "es": "Lideré la migración de Java 17 a 25 y mejoré el rendimiento con funcionalidades de las nuevas versiones sin perder compatibilidad."
+        },
+        {
+          "en": "Developed and shared reusable AI agent skills with my team. Trained colleagues in less technical roles to use agents for small product changes.",
+          "es": "Creé y compartí skills para agentes de IA con mi equipo. Capacité a equipos menos técnicos para implementar pequeños cambios en el producto con agentes."
+        },
+        {
+          "en": "Implemented asynchronous processing and oversaw vulnerability scanning. Reported on feature performance to guide product changes.",
+          "es": "Implementé procesamiento asíncrono y supervisé el análisis de vulnerabilidades. Elaboré informes de rendimiento para orientar mejoras del producto."
+        }
+      ]
+    },
+    {
+      "title": "Senior Integration Developer",
+      "company": "Aivo",
+      "dates": {
+        "en": "Apr 2021 – Jan 2025",
+        "es": "Abr 2021 – Ene 2025"
+      },
+      "bullets": [
+        {
+          "en": "Promoted to senior in March 2023. Led integrations between Aivo’s virtual assistant and client systems in banking, education, telecommunications and energy.",
+          "es": "Ascendí a senior en marzo de 2023. Lideré integraciones del asistente virtual de Aivo con sistemas de clientes de banca, educación, telecomunicaciones y energía."
+        },
+        {
+          "en": "Built proofs of concept that helped win new clients and generated over US$100,000 in annual recurring revenue.",
+          "es": "Desarrollé pruebas de concepto que ayudaron a captar clientes y generaron más de USD 100.000 en ingresos recurrentes anuales."
+        },
+        {
+          "en": "Managed production releases and maintained MySQL and MongoDB databases.",
+          "es": "Gestioné despliegues en producción y administré bases de datos MySQL y MongoDB."
+        }
+      ]
+    },
+    {
+      "title": "Junior Backend Developer",
+      "company": "Cloud Solutions LATAM",
+      "dates": {
+        "en": "Feb 2020 – Apr 2021",
+        "es": "Feb 2020 – Abr 2021"
+      },
+      "bullets": [
+        {
+          "en": "Started as a technical consultant and moved into backend development in July 2020. Built integrations for CRM, finance and business intelligence systems.",
+          "es": "Comencé como consultor técnico y pasé a desarrollo backend en julio de 2020. Desarrollé integraciones para sistemas de CRM, finanzas e inteligencia de negocios."
+        },
+        {
+          "en": "Managed projects end to end and ran large-scale data imports and synchronizations.",
+          "es": "Gestioné proyectos de principio a fin y ejecuté importaciones y sincronizaciones masivas de datos."
+        }
+      ]
+    }
+  ],
+  "skills": [
+    [
+      "Claude Code, Codex, Gemini,",
+      "Cursor, Windsurf"
+    ],
+    [
+      "Java, Spring Boot, Javalin",
+      "Python, FastAPI, PHP, Laravel",
+      "JavaScript, TypeScript, Node.js, NestJS"
+    ],
+    [
+      "MySQL, PostgreSQL, MongoDB",
+      "Elasticsearch"
+    ],
+    [
+      "AWS, Docker, Jenkins, Git",
+      "CloudWatch, Datadog, Grafana",
+      "Kibana, New Relic, Sentry"
+    ],
+    [
+      "Swagger, AsyncAPI, Docsify",
+      "Postman, SonarCloud"
+    ]
+  ],
+  "education": [
+    {
+      "program": {
+        "en": "BSc in Computer Science",
+        "es": "Licenciatura en Informática"
+      },
+      "school": "Universidad Siglo 21",
+      "dates": {
+        "en": "2022 – Present",
+        "es": "2022 – Actualidad"
+      }
+    },
+    {
+      "program": {
+        "en": "Information Systems Engineering",
+        "es": "Ingeniería en Sistemas de Información"
+      },
+      "school": "Universidad Tecnológica Nacional",
+      "dates": {
+        "en": "2016 – 2020 · Transferred",
+        "es": "2016 – 2020 · Cambio de universidad"
+      }
+    }
+  ],
+  "languages": {
+    "en": "Spanish  /  English",
+    "es": "Español  /  Inglés"
+  },
+  "headings": {
+    "experience": {
+      "en": "Experience",
+      "es": "Experiencia"
+    },
+    "skills": {
+      "en": "Tech stack",
+      "es": "Tecnologías"
+    },
+    "education": {
+      "en": "Education",
+      "es": "Educación"
+    },
+    "languages": {
+      "en": "Languages",
+      "es": "Idiomas"
+    }
+  }
+}

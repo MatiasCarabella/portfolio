@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initialize all features
   initTheme();
   initLanguage();
+  initCvDownload();
   initNavPickers();
   initHeroRotation();
   initActiveNavigation();
@@ -755,10 +756,18 @@ function setLanguage(lang) {
     }
   });
 
-  // Update CV download link
-  const cvDownload = document.getElementById('cv-download');
-  if (cvDownload) {
-    cvDownload.href = lang === 'es' ? './cvs/CV - Matías Carabella - ES.pdf' : './cvs/CV - Matías Carabella - EN.pdf';
+}
+
+function initCvDownload() {
+  const root = document.documentElement;
+  const link = document.getElementById('cv-download');
+  const editions = { lethe: 'Lethe', solstice: 'Solstice', apex: 'Apex' };
+  function update() {
+    const language = root.lang === 'es' ? 'ES' : 'EN';
+    const edition = editions[root.dataset.design];
+    const suffix = edition ? ` - ${edition}` : '';
+    link.href = `${import.meta.env.BASE_URL}cvs/CV - Matías Carabella${suffix} - ${language}.pdf`;
   }
-  
+  update();
+  new MutationObserver(update).observe(root, { attributeFilter: ['lang', 'data-design'] });
 }
