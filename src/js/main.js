@@ -1,3 +1,4 @@
+import { readPreference, savePreference } from './preferences.js';
 import { translations } from './translations.js';
 import { crossfade, initDesign } from './designs.js';
 
@@ -6,8 +7,6 @@ const CONFIG = {
   GITHUB_USERNAME: 'MatiasCarabella',
   // Repository names in display order. Remaining projects keep GitHub's update order.
   FEATURED_PROJECTS: ['self-driving-ai', 'NASCAR-website', 'dealership-ai-chat'],
-  CAROUSEL_GAP: 16,
-  CAROUSEL_PADDING: 16,
   SWIPE_THRESHOLD: 20,
   SWIPE_VELOCITY: 0.2,
   SWIPE_MIN_DISTANCE: 50
@@ -48,7 +47,7 @@ function initTheme() {
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
     
     crossfade(() => document.documentElement.setAttribute('data-theme', newTheme));
-    if (!document.documentElement.dataset.preview) localStorage.setItem('theme', newTheme);
+    savePreference('theme', newTheme);
   });
 }
 
@@ -75,22 +74,18 @@ async function fetchProjects() {
       return;
     }
 
-    projectsGrid.innerHTML = projects.map(repo => createProjectCard(repo)).join('');
-    
-    // Generate dynamic filters based on available languages
-    generateFilters(projects);
+    const markup = projects.map(createProjectCard).join('');
+    projectsGrid.innerHTML = markup;
+    const resetCarousel = initCarousel(markup);
+    generateFilters(projects, resetCarousel);
     initProjectPreview(projectsGrid);
-    
-    // Initialize carousel for mobile
-    initCarousel(projects);
-
   } catch (error) {
     console.error('Error fetching repos:', error);
     renderProjectFallback(projectsGrid);
   }
 }
 
-function generateFilters(projects) {
+function generateFilters(projects, resetCarousel) {
   const filtersContainer = document.querySelector('.projects-filters');
   if (!filtersContainer) return;
 
@@ -116,14 +111,25 @@ function generateFilters(projects) {
   const filtersHTML = [
     `<button class="filter-btn active" data-filter="all" data-i18n="projects.filter.all">${allText}</button>`,
     ...sortedLanguages.map(lang => 
-      `<button class="filter-btn" data-filter="${lang}">${lang}</button>`
+      `<button class="filter-btn" data-filter="${escapeHtml(lang)}">${escapeHtml(lang)}</button>`
     )
   ].join('');
 
   filtersContainer.innerHTML = filtersHTML;
   
-  // Re-initialize filter event listeners
-  initProjectFilters();
+  const cards = document.querySelectorAll('.project-card');
+  filtersContainer.addEventListener('click', event => {
+    const button = event.target.closest('.filter-btn');
+    if (!button) return;
+    const filter = button.dataset.filter;
+    for (const option of filtersContainer.children) {
+      option.classList.toggle('active', option === button);
+    }
+    for (const card of cards) {
+      card.classList.toggle('hidden', filter !== 'all' && card.dataset.language !== filter);
+    }
+    resetCarousel();
+  });
 }
 
 function getLanguageColor(language) {
@@ -147,23 +153,21 @@ function getLanguageColor(language) {
   return colors[language] || '#3b82f6'; // Default primary blue
 }
 
+function escapeHtml(text) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return text.replace(/[&<>"']/g, char => entities[char]);
+}
+
 function createProjectCard(repo) {
   const langColor = getLanguageColor(repo.language);
-  const language = repo.language || 'Other';
+  const language = escapeHtml(repo.language || 'Other');
   const copy = translations[document.documentElement.lang];
   
-  // Escape HTML to prevent XSS
-  const escapedName = repo.name.replace(/[&<>"']/g, (char) => {
-    const escapeMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-    return escapeMap[char];
-  });
-  const escapedDesc = (repo.description || '').replace(/[&<>"']/g, (char) => {
-    const escapeMap = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-    return escapeMap[char];
-  });
-  
+  const escapedName = escapeHtml(repo.name);
+  const escapedDesc = escapeHtml(repo.description || '');
+
   return `
-    <a class="project-card" data-language="${language}" href="${repo.html_url}" target="_blank" rel="noopener noreferrer">
+    <a class="project-card" data-language="${language}" href="${escapeHtml(repo.html_url)}" target="_blank" rel="noopener noreferrer">
       <h3 class="project-name">${escapedName}</h3>
       <p class="project-desc">${escapedDesc}</p>
       <div class="project-meta">
@@ -247,79 +251,47 @@ function initHeroCTA() {
   });
 }
 
-// Global carousel state
-let carouselState = {
-  currentIndex: 0
-};
-
-// Carousel Logic for Mobile
-function initCarousel(projects) {
+function initCarousel(markup) {
   const carouselTrack = document.getElementById('carousel-track');
   const carouselDots = document.getElementById('carousel-dots');
-  
-  if (!carouselTrack || !carouselDots) return;
-  
-  // Populate carousel with project cards
-  carouselTrack.innerHTML = projects.map(repo => createProjectCard(repo)).join('');
-  
-  const cards = carouselTrack.querySelectorAll('.project-card');
-  carouselState.currentIndex = 0;
-  
-  // Create dots
-  carouselDots.innerHTML = projects.map((_, index) => 
-    `<button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="${translations[document.documentElement.lang]['projects.go']} ${index + 1}"></button>`
-  ).join('');
-  
-  const dots = carouselDots.querySelectorAll('.carousel-dot');
-  
-  // Set initial state for all cards
-  cards.forEach((card, i) => {
-    if (i === 0) {
-      card.style.opacity = '1';
-      card.style.transform = 'scale(1)';
-    } else {
-      card.style.opacity = '0.5';
-      card.style.transform = 'scale(0.95)';
-    }
-  });
-  
+  carouselTrack.innerHTML = markup;
+  const cards = [...carouselTrack.querySelectorAll('.project-card')];
+  let visibleCards;
+  let currentIndex;
+
   function updateCarousel(index) {
-    carouselState.currentIndex = index;
-    const visibleCards = Array.from(carouselTrack.querySelectorAll('.project-card:not(.hidden)'));
-    if (visibleCards.length === 0) return;
-    
-    const cardWidth = visibleCards[0].offsetWidth;
-    const offset = -(index * (cardWidth + CONFIG.CAROUSEL_GAP)) + CONFIG.CAROUSEL_PADDING;
+    const card = visibleCards[index];
+    if (!card) return;
+    currentIndex = index;
+    // Use the actual spacing so rotation and font-size changes keep the card aligned.
+    const offset = visibleCards[0].offsetLeft - card.offsetLeft;
     carouselTrack.style.transform = `translateX(${offset}px)`;
-    
-    // Update dots
-    const currentDots = carouselDots.querySelectorAll('.carousel-dot');
-    currentDots.forEach((dot, i) => {
-      dot.classList.toggle('active', i === index);
-    });
-    
-    // Update visual state for visible cards only
-    visibleCards.forEach((card, i) => {
-      
-      // Reset all cards first
-      card.style.opacity = '0.5';
-      card.style.transform = 'scale(0.95)';
-      
-      // Highlight the focused card
-      if (i === index) {
-        card.style.opacity = '1';
-        card.style.transform = 'scale(1)';
-      }
+    visibleCards.forEach((item, i) => {
+      item.classList.toggle('active', i === index);
+      carouselDots.children[i].classList.toggle('active', i === index);
     });
   }
-  
-  // Dot navigation
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      updateCarousel(parseInt(dot.getAttribute('data-index')));
-    });
+
+  function resetCarousel() {
+    visibleCards = cards.filter(card => !card.classList.contains('hidden'));
+    const label = translations[document.documentElement.lang]['projects.go'];
+    carouselDots.replaceChildren(...visibleCards.map((_, index) => {
+      const dot = document.createElement('button');
+      dot.className = 'carousel-dot';
+      dot.dataset.index = index;
+      dot.setAttribute('aria-label', label + ' ' + (index + 1));
+      return dot;
+    }));
+    updateCarousel(0);
+  }
+
+  resetCarousel();
+  carouselDots.addEventListener('click', event => {
+    const dot = event.target.closest('.carousel-dot');
+    if (dot) updateCarousel(Number(dot.dataset.index));
   });
-  
+  new ResizeObserver(() => updateCarousel(currentIndex)).observe(carouselTrack);
+
   // A tap on a partially visible card brings it into view first.
   cards.forEach((card) => {
     card.addEventListener('click', (e) => {
@@ -329,11 +301,10 @@ function initCarousel(projects) {
       if (card.classList.contains('hidden')) return;
       
       // Find the visual index among visible cards
-      const visibleCards = Array.from(carouselTrack.querySelectorAll('.project-card:not(.hidden)'));
       const visualIndex = visibleCards.indexOf(card);
       
       // Only advance if clicking on a non-focused card (side cards)
-      if (visualIndex !== -1 && visualIndex !== carouselState.currentIndex) {
+      if (visualIndex !== -1 && visualIndex !== currentIndex) {
         e.preventDefault();
         updateCarousel(visualIndex);
       }
@@ -393,7 +364,6 @@ function initCarousel(projects) {
     const timeDiff = Date.now() - touchState.startTime;
     
     // Get visible cards count
-    const visibleCards = carouselTrack.querySelectorAll('.project-card:not(.hidden)');
     const maxIndex = visibleCards.length - 1;
     
     // Only trigger swipe if horizontal movement is greater than vertical
@@ -403,16 +373,17 @@ function initCarousel(projects) {
       const velocity = Math.abs(diffX) / timeDiff;
       
       if (velocity > CONFIG.SWIPE_VELOCITY || Math.abs(diffX) > CONFIG.SWIPE_MIN_DISTANCE) {
-        if (diffX > 0 && carouselState.currentIndex < maxIndex) {
-          updateCarousel(carouselState.currentIndex + 1);
-        } else if (diffX < 0 && carouselState.currentIndex > 0) {
-          updateCarousel(carouselState.currentIndex - 1);
+        if (diffX > 0 && currentIndex < maxIndex) {
+          updateCarousel(currentIndex + 1);
+        } else if (diffX < 0 && currentIndex > 0) {
+          updateCarousel(currentIndex - 1);
         }
       }
     }
     
     touchState.touchedCard = null;
   });
+  return resetCarousel;
 }
 
 function initProjectPreview(grid) {
@@ -456,110 +427,6 @@ function initProjectPreview(grid) {
   });
   new ResizeObserver(render).observe(grid);
   render();
-}
-
-// Project Filters Logic
-function initProjectFilters() {
-  const filterButtons = document.querySelectorAll('.filter-btn');
-  
-  filterButtons.forEach(button => {
-    button.addEventListener('click', () => {
-      const filter = button.getAttribute('data-filter');
-      
-      // Update active button
-      filterButtons.forEach(btn => btn.classList.remove('active'));
-      button.classList.add('active');
-      
-      // Filter projects in grid
-      const projectCards = document.querySelectorAll('#projects-grid .project-card');
-      projectCards.forEach(card => {
-        const language = card.getAttribute('data-language');
-        
-        if (filter === 'all' || language === filter) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
-      
-      // Update carousel for mobile
-      updateCarouselFilter(filter);
-    });
-  });
-}
-
-function updateCarouselFilter(filter) {
-  const carouselTrack = document.getElementById('carousel-track');
-  const carouselDots = document.getElementById('carousel-dots');
-  
-  if (!carouselTrack || !carouselDots) return;
-  
-  const allCards = carouselTrack.querySelectorAll('.project-card');
-  const visibleCards = [];
-  
-  // Show/hide cards based on filter
-  allCards.forEach(card => {
-    const language = card.getAttribute('data-language');
-    if (filter === 'all' || language === filter) {
-      card.classList.remove('hidden');
-      visibleCards.push(card);
-    } else {
-      card.classList.add('hidden');
-    }
-  });
-  
-  // Update dots to match visible cards
-  carouselDots.innerHTML = visibleCards.map((_, index) => 
-    `<button class="carousel-dot ${index === 0 ? 'active' : ''}" data-index="${index}" aria-label="${translations[document.documentElement.lang]['projects.go']} ${index + 1}"></button>`
-  ).join('');
-  
-  // Reset carousel state to first visible card
-  carouselState.currentIndex = 0;
-  
-  // Reset to first card and set visual states
-  carouselTrack.style.transform = `translateX(${CONFIG.CAROUSEL_PADDING}px)`;
-  
-  // Set visual state for all visible cards
-  visibleCards.forEach((card, i) => {
-    if (i === 0) {
-      card.style.opacity = '1';
-      card.style.transform = 'scale(1)';
-    } else {
-      card.style.opacity = '0.5';
-      card.style.transform = 'scale(0.95)';
-    }
-  });
-  
-  // Re-attach dot listeners using the shared updateCarousel function from initCarousel
-  const dots = carouselDots.querySelectorAll('.carousel-dot');
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      const index = parseInt(dot.getAttribute('data-index'), 10);
-      carouselState.currentIndex = index;
-      
-      const currentVisibleCards = Array.from(carouselTrack.querySelectorAll('.project-card:not(.hidden)'));
-      if (currentVisibleCards.length === 0) return;
-      
-      const cardWidth = currentVisibleCards[0].offsetWidth;
-      const offset = -(index * (cardWidth + CONFIG.CAROUSEL_GAP)) + CONFIG.CAROUSEL_PADDING;
-      carouselTrack.style.transform = `translateX(${offset}px)`;
-      
-      // Update visual states
-      currentVisibleCards.forEach((card, i) => {
-        if (i === index) {
-          card.style.opacity = '1';
-          card.style.transform = 'scale(1)';
-        } else {
-          card.style.opacity = '0.5';
-          card.style.transform = 'scale(0.95)';
-        }
-      });
-      
-      dots.forEach((d, i) => {
-        d.classList.toggle('active', i === index);
-      });
-    });
-  });
 }
 
 // Mobile Menu Logic
@@ -649,17 +516,20 @@ function initActiveNavigation() {
 }
 
 function initLanguage() {
-  const saved = localStorage.getItem('language');
+  const saved = readPreference('language');
   setLanguage(Object.hasOwn(translations, saved) ? saved : 'en');
   document.getElementById('language-options').addEventListener('click', event => {
     const option = event.target.closest('button');
-    if (option) setLanguage(option.value);
+    if (option) {
+      setLanguage(option.value);
+      savePreference('language', option.value);
+    }
   });
 }
 
 function initNavPickers() {
   const design = document.querySelector('.design-trigger');
-  if (!localStorage.getItem('design') && !localStorage.getItem('designPickerSeen')) {
+  if (!readPreference('design') && !readPreference('designPickerSeen')) {
     design.classList.add('design-halo');
   }
   let current;
@@ -679,7 +549,7 @@ function initNavPickers() {
       trigger.setAttribute('aria-expanded', 'true');
       if (trigger === design && design.classList.contains('design-halo')) {
         design.classList.remove('design-halo');
-        localStorage.setItem('designPickerSeen', '1');
+        savePreference('designPickerSeen', '1');
       }
     }
   }
@@ -729,7 +599,6 @@ function initNavPickers() {
 
 function setLanguage(lang) {
   document.documentElement.setAttribute('lang', lang);
-  localStorage.setItem('language', lang);
 
   const copy = translations[lang];
   const langToggle = document.getElementById('lang-toggle');

@@ -118,7 +118,8 @@
 
 #design-picker:not([hidden]) {
   padding: 12px;
-  max-width: min(320px, 100vw - 150px);
+  max-width: min(374px, 100vw - 150px);
+  justify-content: center;
   border-radius: 36px;
   display: flex;
   flex-wrap: wrap;
@@ -135,8 +136,12 @@
   overflow: hidden;
 }
 
+@media (max-width: 523px) {
+  #design-picker:not([hidden]) { width: 230px; }
+}
 @media (max-width: 380px) {
   #design-picker:not([hidden]) {
+    width: 194px;
     right: -44px;
     max-width: calc(100vw - 116px);
   }
@@ -212,8 +217,6 @@
 }
 
 [data-design] .hero-title {
-  background: none;
-  -webkit-text-fill-color: currentColor;
   font-size: clamp(64px, 8.2vw, 144px);
   line-height: .97;
   letter-spacing: -.075em;
@@ -611,22 +614,14 @@
   font-size: 1rem;
   padding-inline: 0;
 }
-[data-design="solstice"] .current-role-badge::before {
+[data-design="solstice"] :is(.current-role-badge, .tech-section-title)::before {
   content: '';
   display: inline-block;
-  width: .72em;
-  height: .72em;
+  width: 1.2em;
+  height: .55em;
   margin-right: .4em;
-  border-radius: 50%;
-  background: #e95932;
-}
-[data-design="solstice"] .tech-section-title::before {
-  content: '';
-  display: inline-block;
-  width: .85em;
-  height: .52em;
-  margin-right: .4em;
-  background: radial-gradient(circle at bottom, #e95932 56%, transparent 59%);
+  vertical-align: .06em;
+  background: radial-gradient(circle farthest-side at 50% 100%, #e95932 69%, transparent 76%);
   border-bottom: 1px solid currentColor;
 }
 [data-design="solstice"] .footer::before {
@@ -688,194 +683,26 @@
   }
 }
 
-/* Lethe and the geometry studies */
-:is([data-design="lethe"], [data-preview="geometry"]) #artwork {
+/* Lethe artwork */
+[data-design="lethe"] #artwork {
   --size: min(47vw, max(540px, 79svh));
   width: var(--size);
   height: var(--size);
   inset: 52% auto auto 73%;
   transform: translate(-50%, -50%);
 }
-:is([data-design="lethe"], [data-preview="geometry"]) .logo:is(:hover, .active) { text-shadow: none; }
-:is([data-design="lethe"], [data-preview="geometry"]) .hero-subtitle {
-  font-family: system-ui, sans-serif;
-  font-size: clamp(11px, 1vw, 14px);
-  letter-spacing: .22em;
-}
-:is([data-design="lethe"], [data-preview="geometry"]) .hero-title { font-weight: 400; }
-:is([data-design="lethe"], [data-preview="geometry"]) .experience-timeline { max-width: 63rem; margin-inline: auto; }
-:is([data-design="lethe"], [data-preview="geometry"]) .project-card:hover,
-:is([data-design="lethe"], [data-preview="geometry"]) .tech-item:hover { transform: none; }
+[data-design="lethe"] .logo:is(:hover, .active) { text-shadow: none; }
+[data-design="lethe"] .experience-timeline { max-width: 63rem; margin-inline: auto; }
+[data-design="lethe"] .project-card:hover,
+[data-design="lethe"] .tech-item:hover { transform: none; }
 
 @media (max-width: 768px) {
-  :is([data-design="lethe"], [data-preview="geometry"]) #artwork {
+  [data-design="lethe"] #artwork {
     --size: min(93vw, max(360px, 43svh));
     inset: 74% auto auto 50%;
   }
-  :is([data-design="lethe"], [data-preview="geometry"]) .hero-title { font-size: clamp(49px, 14vw, 80px); }
-  :is([data-design="lethe"], [data-preview="geometry"]) .hero-subtitle { font-size: 11px; }
 }
-
-:is([data-design="lethe"], [data-preview="geometry"]) .hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: url('./grain.svg');
-  opacity: .17;
-}
-:is([data-design="lethe"], [data-preview="geometry"]) .hero-title { max-width: 100%; }
-:is([data-design="lethe"], [data-preview="geometry"]) .hero-subtitle { font-family: Consolas, monospace; }
-:is([data-design="lethe"], [data-preview="geometry"]) .role-title::before { border-radius: 1px; transform: translate(-50%,-50%) rotate(45deg); }
-
-[data-design="cipher"] {
-  --bg-color: #ecebe5;
-  --text-color: #191917;
-  --primary-color: #be2417;
-}
-[data-design="cipher"][data-theme="dark"] {
-  --bg-color: #101010;
-  --text-color: #f0efe6;
-  --primary-color: #ff5240;
-}
-#design-picker [value="cipher"] canvas { background: #101010; }
-[data-design="cipher"] .hero {
-  background-image: linear-gradient(90deg,transparent 49.9%,var(--card-border) 50%,transparent 50.1%);
-  background-size: 21vw 100%;
-  background-position: 18.5vw 0;
-}
-[data-design="cipher"] :is(.navbar,.mobile-menu,.tech-name,.project-name,.role-location,.cta-button,.cv-button) {
-  font-family: Consolas, monospace;
-}
-[data-design="cipher"] :is(.hero-title,.section-title,.company-name) {
-  font-family: 'Arial Black', Arial, sans-serif;
-  font-weight: 900;
-  letter-spacing: -.075em;
-}
-[data-design="cipher"] .hero-title {
-  text-transform: uppercase;
-  font-size: clamp(40px, 5.85vw, 118px);
-  line-height: .95;
-}
-[data-design="cipher"] .hero-subtitle::before { content: '[ + ]  ' / ''; }
-[data-design="cipher"] .hero-title::after {
-  content: '';
-  display: inline-block;
-  width: .13em;
-  height: .13em;
-  margin-left: .12em;
-  background: var(--primary-color);
-}
-[data-design="cipher"] .section-title { text-align: left; }
-[data-design="cipher"] .section-title::before { content: '// ' / ''; color: var(--primary-color); }
-[data-design="cipher"] :is(.cta-button,.cv-button) { font-weight: bold; text-transform: uppercase; letter-spacing: .06em; }
-[data-design="cipher"] :is(.tech-item,.project-card) { border-style: dashed; }
-[data-design="cipher"] .tech-item:hover { border-style: solid; }
-
-[data-design="entropy"] {
-  --bg-color: #f0effa;
-  --text-color: #211335;
-  --primary-color: #5925be;
-  --radius: 6px;
-}
-[data-design="entropy"][data-theme="dark"] {
-  --bg-color: #0e0a19;
-  --text-color: #f3efff;
-  --primary-color: #c2a1ff;
-}
-#design-picker [value="entropy"] canvas { background: #0e0a19; }
-[data-design="entropy"] .hero {
-  background-image: repeating-linear-gradient(transparent 0 3px, #8170bc0f 3px 4px),
-    radial-gradient(ellipse at 80% 48%, #6730ff29, transparent 54%),
-    radial-gradient(ellipse at 15% 92%, #fa34bc10, transparent 55%);
-}
-[data-design="entropy"] :is(.hero-title,.logo,.section-title) {
-  font-weight: 800;
-  letter-spacing: -.075em;
-  text-shadow: -.024em .005em #10e6ff99, .024em -.005em #ff1db985;
-}
-[data-design="entropy"] .hero-title { line-height: .95; }
-[data-design="entropy"] .hero-subtitle { color: var(--text-color); }
-[data-design="entropy"] .hero-subtitle::before {
-  content: '';
-  display: inline-block;
-  width: 2.6rem;
-  height: 3px;
-  vertical-align: middle;
-  margin-right: 1rem;
-  background: linear-gradient(90deg,#fa49bd,#995bff,#25dce6);
-}
-[data-design="entropy"] :is(.cta-button,.cv-button) {
-  background: linear-gradient(110deg,#49ebfc,#be9fff 55%,#ff85d7);
-  color: #140d26;
-  box-shadow: -.18rem .18rem #aa27cc75;
-}
-[data-design="entropy"] :is(.tech-item,.project-card):hover { box-shadow: -3px 2px #00dfee77, 3px -2px #ff40bd77; }
-[data-design="entropy"] .company-name { letter-spacing: -.045em; }
-
-[data-design="relic"] {
-  --bg-color: #efdfbd;
-  --text-color: #38241b;
-  --primary-color: #962d19;
-}
-[data-design="relic"][data-theme="dark"] {
-  --bg-color: #201914;
-  --text-color: #eedcb6;
-  --primary-color: #f19563;
-}
-#design-picker [value="relic"] canvas { background: #efdfbd; }
-[data-design="relic"] .hero {
-  background-image: radial-gradient(ellipse at 41% 48%, transparent 30%, #8b4b1930 90%, #44261152),
-    radial-gradient(ellipse at 86% 35%, #c2873129, transparent 37%);
-}
-[data-design="relic"] .hero::before { opacity: .37; mix-blend-mode: multiply; }
-[data-design="relic"][data-theme="dark"] .hero::before { mix-blend-mode: screen; opacity: .15; }
-[data-design="relic"] .hero::after {
-  content: '';
-  position: absolute;
-  inset: 92px 2vw 24px;
-  border: 1px solid var(--card-border);
-  outline: 1px solid var(--card-border);
-  outline-offset: 4px;
-  pointer-events: none;
-}
-[data-design="relic"] :is(.navbar,.mobile-menu,.cta-button,.cv-button) { font-family: Georgia,serif; }
-[data-design="relic"] :is(.hero-title,.section-title,.company-name,.logo,.project-name) {
-  font-family: 'Palatino Linotype', Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -.06em;
-}
-[data-design="relic"] .hero-title {
-  line-height: 1.06;
-  text-shadow: 1px 1px #ac602d6e;
-}
-[data-design="relic"] .hero-title::first-letter { color: var(--primary-color); }
-[data-design="relic"] .hero-subtitle { font-family: Georgia, serif; font-style: italic; }
-[data-design="relic"] .section-title { font-style: italic; }
-[data-design="relic"] :is(.cta-button,.cv-button) {
-  background: none;
-  color: var(--primary-color);
-  border: 3px double;
-  letter-spacing: .05em;
-}
-[data-design="relic"] :is(.project-card,.tech-item) { border: 0; border-top: 1px solid var(--card-border); }
-@media (max-width: 768px) {
-  [data-design="cipher"] .hero-title { font-size: clamp(32px,11.5vw,72px); }
-  [data-design="relic"] .hero { padding-top: 125px; }
-  [data-design="relic"] .hero::after { inset: 88px 3vw 16px; }
-}
-
-/* Fit five previews on one row or wrap into centered rows. */
-:root:not([data-preview]) #design-picker:not([hidden]) {
-  max-width: min(374px, 100vw - 150px);
-  justify-content: center;
-}
-@media (max-width: 523px) {
-  :root:not([data-preview]) #design-picker:not([hidden]) { width: 230px; }
-}
-@media (max-width: 380px) {
-  :root:not([data-preview]) #design-picker:not([hidden]) { width: 194px; max-width: calc(100vw - 116px); }
-}
+[data-design="lethe"] .role-title::before { border-radius: 1px; transform: translate(-50%,-50%) rotate(45deg); }
 
 /* Lethe */
 [data-design="lethe"] {
@@ -898,6 +725,10 @@
   background-image: radial-gradient(ellipse at 73% 47%, var(--card-border), transparent 49%);
 }
 [data-design="lethe"] .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   z-index: 1;
   opacity: .25;
   background-image: repeating-linear-gradient(transparent 0 3px, #1112 3px 4px), url('./grain.svg');
@@ -954,11 +785,14 @@
   letter-spacing: -.065em;
 }
 [data-design="lethe"] .hero-title {
+  max-width: 100%;
   font-size: clamp(62px,9.4vw,158px);
   line-height: .9;
   margin-left: -.035em;
 }
 [data-design="lethe"] .hero-subtitle {
+  font-family: Consolas, monospace;
+  font-size: clamp(11px, 1vw, 14px);
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1110,6 +944,6 @@
 }
 @media (max-width: 768px) {
   [data-design="lethe"] .hero-title { font-size: clamp(55px,16vw,91px); }
-  [data-design="lethe"] .hero-subtitle { letter-spacing: .15em; }
+  [data-design="lethe"] .hero-subtitle { font-size: 11px; letter-spacing: .15em; }
   [data-design="lethe"] .hero::after { top: 83%; }
 }

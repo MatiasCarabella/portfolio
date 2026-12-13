@@ -1,7 +1,8 @@
+import { savePreference } from './preferences.js';
 import { solstice } from './solstice.js';
 import { umbra, invalidateUmbra } from './umbra.js';
 import { apex } from './motorsport.js';
-import { cipher, entropy, relic, lethe, marble } from './geometry.js';
+import { lethe, marble } from './geometry.js';
 
 const tau = Math.PI * 2;
 const fluxLapSeconds = 300;
@@ -68,7 +69,7 @@ function flux(ctx, width, height, dark, preview, time) {
   }
 }
 
-const renderers = { flux, solstice, apex, umbra, cipher, entropy, relic, lethe };
+const renderers = { flux, solstice, apex, umbra, lethe };
 
 function draw(canvas, design, preview = false, time = 0) {
   const width = canvas.clientWidth;
@@ -81,9 +82,7 @@ function draw(canvas, design, preview = false, time = 0) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.save();
   ctx.scale(ratio, ratio);
-  const dark = preview && document.documentElement.dataset.preview === 'geometry'
-    ? design !== 'relic'
-    : document.documentElement.dataset.theme === 'dark';
+  const dark = document.documentElement.dataset.theme === 'dark';
   renderers[design](ctx, width, height, dark, preview, time);
   ctx.restore();
 }
@@ -100,21 +99,11 @@ export function initDesign() {
   const root = document.documentElement;
   const picker = document.getElementById('design-picker');
   const canvas = document.getElementById('artwork');
-  if (root.dataset.preview) {
-    const names = ['Cipher', 'Entropy', 'Relic'];
-    picker.replaceChildren(...names.map(name => {
-      const option = document.createElement('button');
-      option.value = name.toLowerCase();
-      option.setAttribute('aria-label', name);
-      option.append(document.createElement('canvas'));
-      return option;
-    }));
-  }
   const options = picker.querySelectorAll('button');
 
   function renderPicker() {
     if (picker.hidden) return;
-    if (!root.dataset.preview) loadMarble();
+    loadMarble();
     for (const option of options) {
       option.setAttribute('aria-pressed', option.value === root.dataset.design);
       draw(option.querySelector('canvas'), option.value, true);
@@ -133,7 +122,7 @@ export function initDesign() {
       url.searchParams.set('design', option.value);
       history.replaceState(history.state, '', url);
     }
-    if (!root.dataset.preview) localStorage.setItem('design', option.value);
+    savePreference('design', option.value);
   });
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
