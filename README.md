@@ -6,11 +6,21 @@ I built this site to share my work and experiment with how typography, illustrat
 
 ## Explore the designs
 
-| [Flux](https://matiascarabella.github.io/portfolio/?design=flux) | [Solstice](https://matiascarabella.github.io/portfolio/?design=solstice) |
-| :---: | :---: |
-| [![Mint rings tracing a trefoil on a dark grid](docs/themes/flux.png)](https://matiascarabella.github.io/portfolio/?design=flux) | [![An orange sun above layers of mountain ridges](docs/themes/solstice.png)](https://matiascarabella.github.io/portfolio/?design=solstice) |
-| **[Apex](https://matiascarabella.github.io/portfolio/?design=apex)** | **[Lethe](https://matiascarabella.github.io/portfolio/?design=lethe)** |
-| [![A race car split between its painted body and a technical drawing](docs/themes/apex.png)](https://matiascarabella.github.io/portfolio/?design=apex) | [![A grayscale marble portrait framed by geometric linework](docs/themes/lethe.png)](https://matiascarabella.github.io/portfolio/?design=lethe) |
+| [Flux](https://matiascarabella.github.io/portfolio/?design=flux) |
+| :---: |
+| [![Mint rings tracing a trefoil on a dark grid](docs/themes/flux.png)](https://matiascarabella.github.io/portfolio/?design=flux) |
+
+| [Solstice](https://matiascarabella.github.io/portfolio/?design=solstice) |
+| :---: |
+| [![An orange sun above layers of mountain ridges](docs/themes/solstice.png)](https://matiascarabella.github.io/portfolio/?design=solstice) |
+
+| [Apex](https://matiascarabella.github.io/portfolio/?design=apex) |
+| :---: |
+| [![A race car split between its painted body and a technical drawing](docs/themes/apex.png)](https://matiascarabella.github.io/portfolio/?design=apex) |
+
+| [Lethe](https://matiascarabella.github.io/portfolio/?design=lethe) |
+| :---: |
+| [![A grayscale marble portrait framed by geometric linework](docs/themes/lethe.png)](https://matiascarabella.github.io/portfolio/?design=lethe) |
 
 | [Umbra](https://matiascarabella.github.io/portfolio/?design=umbra) |
 | :---: |
