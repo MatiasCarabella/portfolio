@@ -528,6 +528,54 @@
 }
 [data-design="apex"] :is(.project-card, .tech-item) { border-bottom: 2px solid var(--primary-color); }
 
+/* The margins start outside the 1136px content column, with 24px of clearance. */
+.margin-art { display: none; }
+@media (min-width: 950px) {
+  #app { overflow-x: clip; }
+  :is(.about-section, .experience-section, .tech-stack-section) { position: relative; }
+  .projects-section { overflow: visible; }
+  .margin-art {
+    --room: calc(50vw - 592px);
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    overflow: clip;
+    pointer-events: none;
+    color: var(--primary-color);
+  }
+  .about-section .margin-art {
+    --room: calc(50vw - 26rem - 24px);
+    display: block;
+  }
+  .margin-art svg {
+    position: absolute;
+    top: var(--art-y);
+    transform: translateY(-50%);
+    width: var(--size);
+  }
+  .margin-art.right svg { right: var(--offset); }
+  .margin-art.left svg { left: var(--offset); }
+  .margin-art .accent {
+    --size: min(155px, var(--room) * 1.45);
+    --offset: calc((var(--room) - var(--size)) / 2);
+    opacity: .46;
+  }
+  .margin-art .fragment {
+    --size: min(420px, var(--room) * 1.95);
+    --offset: calc(var(--size) * var(--crop, -.5));
+    opacity: .29;
+  }
+  .margin-art.left .fragment { transform: translateY(-50%) scaleX(-1); }
+  [data-design="lethe"] .margin-art .fragment { --crop: -.54; opacity: .22; }
+  [data-design="flux"] .margin-art .fragment { --crop: -.44; }
+  [data-design="solstice"] .margin-art .fragment { --crop: -.38; opacity: .43; }
+}
+@media (min-width: 1254px) {
+  .margin-art { display: block; }
+}
+
 /* Carry each hero's artwork into the page without changing section spacing. */
 :is([data-design="solstice"], [data-design="apex"]) .footer::before {
   content: '';
@@ -573,6 +621,31 @@
 }
 [data-design="flux"] :is(.project-card, .tech-item):is(:hover, :focus-visible)::before { opacity: 1; }
 [data-design="flux"] .footer p { font: .9rem/1.6rem Consolas, monospace; }
+.social-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.social-links a:is(:hover, :focus-visible)::after { opacity: 1; }
+[data-design="flux"] .social-links a::after { width: 11px; height: 2px; }
+[data-design="solstice"] .social-links a::after {
+  width: 14px;
+  height: 6px;
+}
+[data-design="apex"] .social-links a::after {
+  width: 13px;
+  height: 5px;
+  transform: skew(-26deg);
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 5px);
+}
+[data-design="lethe"] .social-links a::after {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+}
 [data-design="flux"] .back-to-top {
   border-radius: 5px;
   color: var(--bg-color);
@@ -621,10 +694,20 @@
   height: .55em;
   margin-right: .4em;
   vertical-align: .06em;
+}
+[data-design="solstice"] .social-links a::after,
+[data-design="solstice"] :is(.current-role-badge, .tech-section-title)::before {
   background: radial-gradient(circle farthest-side at 50% 100%, #e95932 69%, transparent 76%);
   border-bottom: 1px solid currentColor;
 }
+/* Keep the sun centered by the link grid, but position it against the footer horizon. */
+[data-design="solstice"] .footer { --scene-top: 0%; }
+[data-design="solstice"] .footer .social-links a { position: static; }
+[data-design="solstice"] .footer .social-links a::after {
+  bottom: calc((100% - var(--scene-top)) * .25);
+}
 [data-design="solstice"] .footer::before {
+  top: var(--scene-top);
   --scene-width: min(32%, 420px);
   background:
     url('./sunset.svg') right 75% / var(--scene-width) auto no-repeat,
@@ -677,8 +760,8 @@
   }
   [data-design="flux"] .footer::before { left: 0; }
   [data-design="flux"] .footer::after { right: 0; }
+  [data-design="solstice"] .footer { --scene-top: 68%; }
   [data-design="solstice"] .footer::before {
-    top: 68%;
     --scene-width: min(36%, 160px);
   }
 }

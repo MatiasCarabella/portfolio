@@ -1,4 +1,5 @@
 import { savePreference } from './preferences.js';
+import { renderOrnaments } from './ornaments.js';
 import { solstice } from './solstice.js';
 import { umbra, invalidateUmbra } from './umbra.js';
 import { apex } from './motorsport.js';
@@ -100,6 +101,9 @@ export function initDesign() {
   const picker = document.getElementById('design-picker');
   const canvas = document.getElementById('artwork');
   const options = picker.querySelectorAll('button');
+  renderOrnaments(root.dataset.design);
+  new MutationObserver(() => renderOrnaments(root.dataset.design))
+    .observe(root, { attributeFilter: ['data-design'] });
 
   function renderPicker() {
     if (picker.hidden) return;

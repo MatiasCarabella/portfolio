@@ -163,7 +163,7 @@
   border-top-color:transparent;
 }
 [data-design="umbra"] :is(.filter-btn,#projects-toggle) {border-radius:999px}
-[data-design="umbra"] .cv-section {border-top:none}
+[data-design="umbra"] .cv-emblem {filter:drop-shadow(0 0 5px var(--rim))}
 [data-design="umbra"] .cv-section .section-title::after {display:none}
 [data-design="umbra"] .footer {
   isolation:isolate;
