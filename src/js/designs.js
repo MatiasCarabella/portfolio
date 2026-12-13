@@ -1,3 +1,4 @@
+import { solstice } from './solstice.js';
 import { apex } from './motorsport.js';
 import { cipher, entropy, relic, lethe, marble } from './geometry.js';
 
@@ -63,45 +64,6 @@ function flux(ctx, width, height, dark, preview, time) {
     ctx.fill();
     ctx.strokeStyle = dark ? `hsl(${166 + y * 7} 85% ${57 + Math.tanh(z) * 21}%)` : '#087e71';
     ctx.stroke();
-  }
-}
-
-function solstice(ctx, width, height, dark, preview) {
-  const mobile = !preview && width <= 768;
-  const radius = preview ? width * 0.22 : Math.min(width * 0.145, height * 0.19);
-  ctx.fillStyle = '#e95932';
-  ctx.beginPath();
-  ctx.arc(width * (preview ? 0.58 : 0.75), height * (mobile ? 0.72 : 0.45), radius, 0, tau);
-  ctx.fill();
-
-  // Layers of ridgelines with progressively finer variations.
-  const colors = dark ? ['#925d47', '#774435', '#4f3631', '#322928', '#18191b']
-    : ['#e0b98c', '#c38c63', '#996550', '#60433d', '#30282a'];
-  colors.forEach((color, layer) => {
-    ctx.beginPath();
-    ctx.moveTo(0, height);
-    for (let x = 0; x <= width; x++) {
-      const u = x / width;
-      let ridge = 0;
-      for (let n = 1; n <= 512; n *= 2) {
-        ridge += Math.sin(u * n * 9 + layer * 41 + n) / Math.pow(n, 0.84);
-      }
-      const baseline = mobile ? 0.79 + layer * 0.046 : 0.83 + layer * 0.059 - 0.31 * u;
-      ctx.lineTo(x, height * (baseline + ridge * (mobile ? 0.028 : 0.055)));
-    }
-    ctx.lineTo(width, height);
-    ctx.fillStyle = color;
-    ctx.fill();
-  });
-
-  let seed = 7;
-  function random() {
-    seed = seed * 16807 % 2147483647;
-    return seed / 2147483647;
-  }
-  ctx.fillStyle = dark ? '#ffffff0c' : '#23120c0e';
-  for (let i = 0; i < width * height / 6; i++) {
-    ctx.fillRect(random() * width, random() * height, 1, 1);
   }
 }
 
@@ -188,7 +150,7 @@ export function initDesign() {
     cancelAnimationFrame(frame);
     if (root.dataset.design === 'lethe') loadMarble();
     const selected = root.dataset.design;
-    const moving = !motion.matches && selected !== 'solstice';
+    const moving = !motion.matches;
     draw(canvas, selected, false, moving ? performance.now() / 1000 : 0);
     if (visible && moving) {
       frame = requestAnimationFrame(animate);

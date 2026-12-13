@@ -521,6 +521,14 @@
   height: .08em;
   background: var(--primary-color);
 }
+@keyframes flux-cursor {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-design="flux"] .section-title::after {
+    animation: flux-cursor 2s step-end infinite;
+  }
+}
 [data-design="flux"] :is(.project-card, .tech-item) { position: relative; }
 [data-design="flux"] :is(.project-card, .tech-item)::before {
   content: '';
@@ -577,7 +585,16 @@
   font-size: 1rem;
   padding-inline: 0;
 }
-[data-design="solstice"] :is(.current-role-badge, .tech-section-title)::before {
+[data-design="solstice"] .current-role-badge::before {
+  content: '';
+  display: inline-block;
+  width: .72em;
+  height: .72em;
+  margin-right: .4em;
+  border-radius: 50%;
+  background: #e95932;
+}
+[data-design="solstice"] .tech-section-title::before {
   content: '';
   display: inline-block;
   width: .85em;
